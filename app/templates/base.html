@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LabTrack{% endblock %} · LabTrack</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <span class="brand">LabTrack</span>
+  {% if g.user %}
+  <nav aria-label="Main">
+    <a href="{{ url_for('web.dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('web.equipment_list') }}">Equipment</a>
+    <a href="{{ url_for('web.bookings') }}">Bookings</a>
+    <a href="{{ url_for('web.faults') }}">Faults</a>
+    {% if can('maintenance.view') %}<a href="{{ url_for('web.maintenance') }}">Maintenance</a>{% endif %}
+  </nav>
+  <form method="post" action="{{ url_for('web.logout') }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <span class="who">{{ g.user.username }} ({{ g.user.role }})</span>
+    <button type="submit">Log out</button>
+  </form>
+  {% endif %}
+</header>
+<main id="main">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}" role="{{ 'alert' if cat == 'error' else 'status' }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
