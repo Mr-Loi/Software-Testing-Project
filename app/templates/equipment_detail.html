@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% block title %}{{ eq.asset_tag }}{% endblock %}
+{% block content %}
+<h1>{{ eq.asset_tag }}: {{ eq.name }}</h1>
+<p>Location: {{ eq.location }} · Status: <span class="badge {{ eq.status }}">{{ eq.status|replace('_',' ') }}</span></p>
+{% if eq.description %}<p>{{ eq.description }}</p>{% endif %}
+
+<div class="grid">
+{% if can('booking.create') %}
+<section class="card">
+  <h2>Book this equipment</h2>
+  <form method="post" action="{{ url_for('web.equipment_book', eid=eq.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="start_time">Start</label>
+    <input id="start_time" name="start_time" type="datetime-local" required>
+    <label for="end_time">End</label>
+    <input id="end_time" name="end_time" type="datetime-local" required>
+    <label for="purpose">Purpose</label>
+    <input id="purpose" name="purpose">
+    <button type="submit">Book</button>
+  </form>
+</section>
+{% endif %}
+<section class="card">
+  <h2>Report a fault</h2>
+  <form method="post" action="{{ url_for('web.equipment_fault', eid=eq.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="severity">Severity</label>
+    <select id="severity" name="severity">{% for sv in severities %}<option>{{ sv }}</option>{% endfor %}</select>
+    <label for="description">What is wrong?</label>
+    <textarea id="description" name="description" rows="3" minlength="10" required></textarea>
+    <button type="submit">Report fault</button>
+  </form>
+</section>
+{% if can('equipment.status') and transitions %}
+<section class="card">
+  <h2>Change status</h2>
+  <form method="post" action="{{ url_for('web.equipment_status', eid=eq.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="new_status">New status</label>
+    <select id="new_status" name="status">{% for t in transitions %}<option value="{{ t }}">{{ t|replace('_',' ') }}</option>{% endfor %}</select>
+    <button type="submit">Update</button>
+  </form>
+</section>
+{% endif %}
+</div>
+
+<h2>Upcoming bookings</h2>
+<table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">By</th></tr></thead><tbody>
+{% for b in bookings %}<tr><td>{{ b.start_time|replace('T',' ') }}</td><td>{{ b.end_time|replace('T',' ') }}</td><td>{{ b.username }}</td></tr>
+{% else %}<tr><td colspan="3">No bookings.</td></tr>{% endfor %}
+</tbody></table>
+
+<h2>Faults</h2>
+<table><thead><tr><th scope="col">Reported</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Description</th></tr></thead><tbody>
+{% for f in faults %}<tr><td>{{ f.reported_at|replace('T',' ') }}</td><td>{{ f.severity }}</td><td>{{ f.status|replace('_',' ') }}</td><td>{{ f.description }}</td></tr>
+{% else %}<tr><td colspan="4">No faults reported.</td></tr>{% endfor %}
+</tbody></table>
+
+{% if can('equipment.delete') %}
+<form method="post" action="{{ url_for('web.equipment_delete', eid=eq.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="danger">Delete equipment</button>
+</form>
+{% endif %}
+{% endblock %}

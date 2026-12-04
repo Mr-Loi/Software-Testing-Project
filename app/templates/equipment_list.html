@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Equipment{% endblock %}
+{% block content %}
+<h1>Equipment</h1>
+<form method="get" class="filters" role="search">
+  <label for="q">Search</label>
+  <input id="q" name="q" value="{{ q }}" placeholder="Name, tag or description">
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    <option value="">Any</option>
+    {% for st in statuses %}<option value="{{ st }}" {% if st == status %}selected{% endif %}>{{ st|replace('_',' ') }}</option>{% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+{% if can('equipment.create') %}<p><a class="button" href="{{ url_for('web.equipment_new') }}">Add equipment</a></p>{% endif %}
+<table>
+  <caption>{{ items|length }} item(s)</caption>
+  <thead><tr><th scope="col">Tag</th><th scope="col">Name</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  {% for e in items %}
+    <tr><td><a href="{{ url_for('web.equipment_detail', eid=e.id) }}">{{ e.asset_tag }}</a></td><td>{{ e.name }}</td><td>{{ e.location }}</td>
+      <td><span class="badge {{ e.status }}">{{ e.status|replace('_',' ') }}</span></td></tr>
+  {% else %}
+    <tr><td colspan="4">No equipment matches your search.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

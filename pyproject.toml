@@ -1,0 +1,42 @@
+[project]
+name = "labtrack"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "unit: fast isolated tests",
+  "integration: API/HTTP tests through the Flask test client",
+  "security: security-focused tests",
+  "a11y: accessibility tests (need a browser)",
+  "perf: performance and reliability experiments",
+  "regression: tests added for a specific defect (see docs/defect-log.md)",
+]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = ["app/seed.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "C4", "UP"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"app/seed.py" = ["S106"]
+
+[tool.mutmut]
+paths_to_mutate = ["app/services.py", "app/auth.py"]
+tests_dir = ["tests/unit", "tests/integration", "tests/security"]
+pytest_add_cli_args = ["-q", "-x", "-m", "not a11y and not perf"]
