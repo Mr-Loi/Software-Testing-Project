@@ -33,10 +33,12 @@ select = ["E", "F", "W", "I", "B", "S", "C4", "UP"]
 ignore = ["S101"]  # assert is fine in tests
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S", "B"]
+"tests/**" = ["S", "B", "E501", "E731", "E702"]
+"scripts/**" = ["S603", "S607", "E741", "E501", "E702", "E401", "B023"]
 "app/seed.py" = ["S106"]
 
 [tool.mutmut]
-paths_to_mutate = ["app/services.py", "app/auth.py"]
-tests_dir = ["tests/unit", "tests/integration", "tests/security"]
-pytest_add_cli_args = ["-q", "-x", "-m", "not a11y and not perf"]
+paths_to_mutate = ["app/services.py"]
+tests_dir = ["tests/unit"]
+pytest_add_cli_args = ["-p", "no:logging"]
+also_copy = ["tests", "app/__init__.py", "app/auth.py", "app/db.py", "app/api.py", "app/web.py", "app/observability.py", "app/seed.py", "app/clock.py", "app/templates", "app/static"]

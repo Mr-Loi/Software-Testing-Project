@@ -8,3 +8,6 @@ mutants/
 .ruff_cache/
 .hypothesis/
 .benchmarks/
+mutants/
+.venv/
+venv/
