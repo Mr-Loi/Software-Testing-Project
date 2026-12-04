@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Faults{% endblock %}
+{% block content %}
+<h1>Faults</h1>
+<table><thead><tr><th scope="col">Equipment</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Reported</th><th scope="col">Description</th></tr></thead><tbody>
+{% for f in faults %}<tr><td><a href="{{ url_for('web.equipment_detail', eid=f.equipment_id) }}">{{ f.asset_tag }}</a></td><td>{{ f.severity }}</td><td>{{ f.status|replace('_',' ') }}</td><td>{{ f.reported_at|replace('T',' ') }}</td><td>{{ f.description }}</td></tr>
+{% else %}<tr><td colspan="5">No faults.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}
