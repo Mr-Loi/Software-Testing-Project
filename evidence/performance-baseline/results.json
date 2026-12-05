@@ -1,0 +1,185 @@
+{
+  "budget_ms": 200,
+  "results": [
+    {
+      "n_equipment": 100,
+      "n_bookings": 400,
+      "endpoint": "GET /api/equipment?q=Device 1",
+      "p50": 1.19,
+      "p95": 1.77,
+      "max": 2.36,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 100,
+      "n_bookings": 400,
+      "endpoint": "GET /api/equipment/<id>",
+      "p50": 1.14,
+      "p95": 1.74,
+      "max": 2.29,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 100,
+      "n_bookings": 400,
+      "endpoint": "GET /api/bookings (admin, all)",
+      "p50": 4.09,
+      "p95": 5.73,
+      "max": 7.28,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 100,
+      "n_bookings": 400,
+      "endpoint": "GET /api/reports/summary",
+      "p50": 1.93,
+      "p95": 2.32,
+      "max": 2.41,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 100,
+      "n_bookings": 400,
+      "endpoint": "POST /api/equipment/<id>/bookings",
+      "p50": 6.44,
+      "p95": 8.43,
+      "max": 8.71,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 1000,
+      "n_bookings": 4000,
+      "endpoint": "GET /api/equipment?q=Device 1",
+      "p50": 1.67,
+      "p95": 2.45,
+      "max": 2.94,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 1000,
+      "n_bookings": 4000,
+      "endpoint": "GET /api/equipment/<id>",
+      "p50": 0.96,
+      "p95": 1.45,
+      "max": 1.59,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 1000,
+      "n_bookings": 4000,
+      "endpoint": "GET /api/bookings (admin, all)",
+      "p50": 25.69,
+      "p95": 32.12,
+      "max": 33.45,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 1000,
+      "n_bookings": 4000,
+      "endpoint": "GET /api/reports/summary",
+      "p50": 1.86,
+      "p95": 2.61,
+      "max": 3.16,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 1000,
+      "n_bookings": 4000,
+      "endpoint": "POST /api/equipment/<id>/bookings",
+      "p50": 7.24,
+      "p95": 8.47,
+      "max": 8.85,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 5000,
+      "n_bookings": 20000,
+      "endpoint": "GET /api/equipment?q=Device 1",
+      "p50": 7.25,
+      "p95": 8.28,
+      "max": 9.94,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 5000,
+      "n_bookings": 20000,
+      "endpoint": "GET /api/equipment/<id>",
+      "p50": 1.22,
+      "p95": 2.14,
+      "max": 2.64,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 5000,
+      "n_bookings": 20000,
+      "endpoint": "GET /api/bookings (admin, all)",
+      "p50": 140.91,
+      "p95": 165.47,
+      "max": 182.82,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 5000,
+      "n_bookings": 20000,
+      "endpoint": "GET /api/reports/summary",
+      "p50": 4.41,
+      "p95": 4.91,
+      "max": 5.21,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 5000,
+      "n_bookings": 20000,
+      "endpoint": "POST /api/equipment/<id>/bookings",
+      "p50": 6.01,
+      "p95": 20.03,
+      "max": 27.12,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 20000,
+      "n_bookings": 80000,
+      "endpoint": "GET /api/equipment?q=Device 1",
+      "p50": 46.43,
+      "p95": 53.3,
+      "max": 54.0,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 20000,
+      "n_bookings": 80000,
+      "endpoint": "GET /api/equipment/<id>",
+      "p50": 1.03,
+      "p95": 1.43,
+      "max": 1.57,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 20000,
+      "n_bookings": 80000,
+      "endpoint": "GET /api/bookings (admin, all)",
+      "p50": 559.41,
+      "p95": 583.39,
+      "max": 609.13,
+      "within_budget": false
+    },
+    {
+      "n_equipment": 20000,
+      "n_bookings": 80000,
+      "endpoint": "GET /api/reports/summary",
+      "p50": 14.56,
+      "p95": 15.32,
+      "max": 19.59,
+      "within_budget": true
+    },
+    {
+      "n_equipment": 20000,
+      "n_bookings": 80000,
+      "endpoint": "POST /api/equipment/<id>/bookings",
+      "p50": 5.5,
+      "p95": 6.49,
+      "max": 7.27,
+      "within_budget": true
+    }
+  ]
+}
