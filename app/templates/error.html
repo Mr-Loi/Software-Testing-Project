@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ message }}</p>
+<p><a href="{{ url_for('web.equipment_list') }}">Back to equipment</a>{% if not g.user %} · <a href="{{ url_for('web.login') }}">Sign in</a>{% endif %}</p>
+{% if request_id %}<p class="hint">Reference: {{ request_id }}</p>{% endif %}
+{% endblock %}

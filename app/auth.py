@@ -3,7 +3,7 @@ import os
 from datetime import datetime, timedelta
 from functools import wraps
 
-from flask import g, jsonify, redirect, request, session, url_for
+from flask import abort, g, jsonify, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
@@ -98,7 +98,7 @@ def web_requires(action):
             if g.user is None:
                 return redirect(url_for("web.login", next=request.path))
             if not can(g.user["role"], action):
-                return ("<h1>403 Forbidden</h1><p>You do not have permission to view this page.</p>", 403)
+                abort(403)
             return fn(*a, **kw)
         return wrapper
     return deco
