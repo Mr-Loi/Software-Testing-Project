@@ -1,8 +1,7 @@
 """Server-rendered HTML interface."""
 import secrets
 
-from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template, request,
-                   session, url_for)
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, session, url_for
 
 from . import services as s
 from .auth import authenticate, can, web_requires

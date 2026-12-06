@@ -188,7 +188,8 @@ def update_equipment(conn, equipment_id, data, user_id, now):
         raise ValidationError("No updatable fields supplied")
     sets = ", ".join(f"{k} = ?" for k in clean)
     try:
-        conn.execute(f"UPDATE equipment SET {sets} WHERE id = ?", (*clean.values(), equipment_id))  # nosec B608 - keys are whitelisted
+        # column names come from validate_equipment's fixed whitelist, never from user input
+        conn.execute(f"UPDATE equipment SET {sets} WHERE id = ?", (*clean.values(), equipment_id))  # noqa: S608  # nosec B608
     except Exception as exc:
         if "UNIQUE" in str(exc):
             raise Conflict("asset_tag already exists", "asset_tag") from None
@@ -342,9 +343,12 @@ def list_bookings(conn, user, equipment_id=None, limit=None, offset=0, active_af
     """DEF-06: callers can page through results (limit/offset) instead of
     always receiving every booking ever made."""
     where, params = _booking_filters(user, equipment_id, active_after)
-    sql = ("SELECT b.*, e.asset_tag, e.name AS equipment_name, u.username FROM bookings b"
-           " JOIN equipment e ON e.id = b.equipment_id JOIN users u ON u.id = b.user_id"
-           + where + " ORDER BY b.start_time, b.id")
+    # `where` is built only from fixed literals in _booking_filters; every value is
+    # bound as a ? parameter. SAST finding B608/S608 triaged as a false positive
+    # (docs/threat-model.md; tests/security/test_security.py::test_sql_injection_in_search).
+    base = ("SELECT b.*, e.asset_tag, e.name AS equipment_name, u.username FROM bookings b"
+            " JOIN equipment e ON e.id = b.equipment_id JOIN users u ON u.id = b.user_id")
+    sql = base + where + " ORDER BY b.start_time, b.id"  # noqa: S608  # nosec B608
     if limit is not None:
         sql += " LIMIT ? OFFSET ?"
         params += [limit, offset]
@@ -353,7 +357,8 @@ def list_bookings(conn, user, equipment_id=None, limit=None, offset=0, active_af
 
 def count_bookings(conn, user, equipment_id=None):
     where, params = _booking_filters(user, equipment_id, None)
-    return conn.execute("SELECT COUNT(*) FROM bookings b" + where, params).fetchone()[0]
+    sql = "SELECT COUNT(*) FROM bookings b" + where  # noqa: S608  # nosec B608
+    return conn.execute(sql, params).fetchone()[0]
 
 
 def cancel_booking(conn, booking_id, user, now):
@@ -551,10 +556,10 @@ def list_maintenance(conn, today, overdue_only=False):
 
 
 def summary_report(conn, now):
-    by_status = {s: 0 for s in STATUSES}
+    by_status = dict.fromkeys(STATUSES, 0)
     for r in conn.execute("SELECT status, COUNT(*) c FROM equipment GROUP BY status"):
         by_status[r["status"]] = r["c"]
-    faults = {s: 0 for s in SEVERITIES}
+    faults = dict.fromkeys(SEVERITIES, 0)
     for r in conn.execute("SELECT severity, COUNT(*) c FROM faults WHERE status != 'resolved' GROUP BY severity"):
         faults[r["severity"]] = r["c"]
     today = now.date()
