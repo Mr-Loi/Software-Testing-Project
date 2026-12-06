@@ -46,16 +46,16 @@
 </div>
 
 <h2>Upcoming bookings</h2>
-<table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">By</th></tr></thead><tbody>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">By</th></tr></thead><tbody>
 {% for b in bookings %}<tr><td>{{ b.start_time|replace('T',' ') }}</td><td>{{ b.end_time|replace('T',' ') }}</td><td>{{ b.username }}</td></tr>
 {% else %}<tr><td colspan="3">No bookings.</td></tr>{% endfor %}
-</tbody></table>
+</tbody></table></div>
 
 <h2>Faults</h2>
-<table><thead><tr><th scope="col">Reported</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Description</th></tr></thead><tbody>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table><thead><tr><th scope="col">Reported</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Description</th></tr></thead><tbody>
 {% for f in faults %}<tr><td>{{ f.reported_at|replace('T',' ') }}</td><td>{{ f.severity }}</td><td>{{ f.status|replace('_',' ') }}</td><td>{{ f.description }}</td></tr>
 {% else %}<tr><td colspan="4">No faults reported.</td></tr>{% endfor %}
-</tbody></table>
+</tbody></table></div>
 
 {% if can('equipment.delete') %}
 <form method="post" action="{{ url_for('web.equipment_delete', eid=eq.id) }}">

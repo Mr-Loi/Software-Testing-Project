@@ -12,7 +12,7 @@
   <button type="submit">Filter</button>
 </form>
 {% if can('equipment.create') %}<p><a class="button" href="{{ url_for('web.equipment_new') }}">Add equipment</a></p>{% endif %}
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table>
   <caption>{{ items|length }} item(s)</caption>
   <thead><tr><th scope="col">Tag</th><th scope="col">Name</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead>
   <tbody>
@@ -23,5 +23,5 @@
     <tr><td colspan="4">No equipment matches your search.</td></tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endblock %}

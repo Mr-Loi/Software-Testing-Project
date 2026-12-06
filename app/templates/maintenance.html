@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% block title %}Maintenance{% endblock %}
 {% block content %}
 <h1>Maintenance</h1>
-<table><thead><tr><th scope="col">Equipment</th><th scope="col">Task</th><th scope="col">Due</th><th scope="col">Technician</th><th scope="col">Status</th></tr></thead><tbody>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table><thead><tr><th scope="col">Equipment</th><th scope="col">Task</th><th scope="col">Due</th><th scope="col">Technician</th><th scope="col">Status</th></tr></thead><tbody>
 {% for m in items %}<tr {% if m.overdue %}class="overdue"{% endif %}><td>{{ m.asset_tag }}</td><td>{{ m.task }}</td><td>{{ m.scheduled_date }}{% if m.overdue %} <strong>(overdue)</strong>{% endif %}</td><td>{{ m.technician or 'Unassigned' }}</td><td>{{ m.status|replace('_',' ') }}</td></tr>
 {% else %}<tr><td colspan="5">No maintenance scheduled.</td></tr>{% endfor %}
-</tbody></table>
+</tbody></table></div>
 {% endblock %}
