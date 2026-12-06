@@ -41,7 +41,7 @@ def test_def01_equipment_status_non_string_is_400(no_raise, as_role, admin_eq, s
 def test_def02_login_non_string_credentials_is_400(no_raise, client, body):
     assert client.post("/api/login", json=body).status_code == 400
 
-
+# DEF-03, DEF-04 and DEF-06 investigated by Mohammed (Q4). See docs/defect-log.md.
 # DEF-03 / DEF-04 are covered by tests/performance/test_reliability.py
 # (fault-injection atomicity tests). DEF-05:
 def test_def05_completing_maintenance_respects_open_critical_fault(as_role, admin_eq):
