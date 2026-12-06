@@ -1,13 +1,13 @@
 """LabTrack: Laboratory Equipment and Maintenance Management System."""
 import os
 import secrets
+
 from flask import Flask, g, jsonify, render_template, request
 
 from . import api, observability, web
 from .auth import create_user, load_current_user
 from .clock import uk_now
 from .db import close_db, connect, init_db
-
 
 ERROR_TEXT = {
     403: ("Access denied", "You do not have permission to view this page."),

@@ -1,10 +1,10 @@
 {% extends "base.html" %}{% block title %}Bookings{% endblock %}
 {% block content %}
 <h1>{% if g.user.role == 'staff' %}My bookings{% else %}All bookings{% endif %}</h1>
-<table><thead><tr><th scope="col">Equipment</th><th scope="col">From</th><th scope="col">To</th><th scope="col">User</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table><thead><tr><th scope="col">Equipment</th><th scope="col">From</th><th scope="col">To</th><th scope="col">User</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>
 {% for b in bookings %}<tr><td>{{ b.asset_tag }} {{ b.equipment_name }}</td><td>{{ b.start_time|replace('T',' ') }}</td><td>{{ b.end_time|replace('T',' ') }}</td><td>{{ b.username }}</td><td>{{ b.status }}</td>
 <td>{% if b.status == 'active' and can('booking.cancel') %}<form method="post" action="{{ url_for('web.booking_cancel', bid=b.id) }}" class="inline">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cancel</button></form>{% endif %}</td></tr>
 {% else %}<tr><td colspan="6">No bookings.</td></tr>{% endfor %}
-</tbody></table>
+</tbody></table></div>
 {% endblock %}
