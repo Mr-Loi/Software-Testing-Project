@@ -235,7 +235,7 @@ def search_equipment(conn, q=None, status=None, location=None):
 
 def change_status(conn, equipment_id, new_status, user_id, now, reason="manual"):
     eq = get_equipment(conn, equipment_id)
-    if new_status not in STATUSES:
+    if not isinstance(new_status, str) or new_status not in STATUSES:
         raise ValidationError("Unknown status", "status")
     current = eq["status"]
     if new_status == current:
@@ -393,7 +393,9 @@ FAULT_TRANSITIONS = {"open": {"in_progress", "resolved"}, "in_progress": {"resol
 
 def update_fault_status(conn, fault_id, new_status, user, now):
     f = get_fault(conn, fault_id)
-    if new_status not in FAULT_TRANSITIONS:
+    # DEF-01: a JSON list/dict is unhashable, so the dict membership test below
+    # raised TypeError (HTTP 500). Reject non-strings first.
+    if not isinstance(new_status, str) or new_status not in FAULT_TRANSITIONS:
         raise ValidationError("Unknown fault status", "status")
     if new_status not in FAULT_TRANSITIONS[f["status"]]:
         raise Conflict(f"Invalid fault transition {f['status']} -> {new_status}")
