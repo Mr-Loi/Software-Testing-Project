@@ -214,12 +214,17 @@ def delete_equipment(conn, equipment_id, user_id, now):
     audit(conn, now, user_id, "delete", "equipment", equipment_id)
 
 
+def _escape_like(text):
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def search_equipment(conn, q=None, status=None, location=None):
     sql = "SELECT * FROM equipment WHERE 1=1"
     params = []
     if q:
-        sql += " AND (name LIKE ? OR asset_tag LIKE ? OR description LIKE ?)"
-        like = f"%{q}%"
+        # DEF-12: escape LIKE wildcards so '%' and '_' are matched literally.
+        sql += " AND (name LIKE ? ESCAPE '\\' OR asset_tag LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')"
+        like = f"%{_escape_like(q)}%"
         params += [like, like, like]
     if status:
         if status not in STATUSES:
@@ -227,8 +232,8 @@ def search_equipment(conn, q=None, status=None, location=None):
         sql += " AND status = ?"
         params.append(status)
     if location:
-        sql += " AND location LIKE ?"
-        params.append(f"%{location}%")
+        sql += " AND location LIKE ? ESCAPE '\\'"
+        params.append(f"%{_escape_like(location)}%")
     sql += " ORDER BY asset_tag"
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
@@ -316,18 +321,39 @@ def get_booking(conn, booking_id):
     return dict(row)
 
 
-def list_bookings(conn, user, equipment_id=None):
-    sql = "SELECT b.*, e.asset_tag, e.name AS equipment_name, u.username FROM bookings b" \
-          " JOIN equipment e ON e.id = b.equipment_id JOIN users u ON u.id = b.user_id WHERE 1=1"
-    params = []
+PAGE_MAX = 500
+
+
+def _booking_filters(user, equipment_id, active_after):
+    where, params = " WHERE 1=1", []
     if user["role"] == "staff":
-        sql += " AND b.user_id = ?"
+        where += " AND b.user_id = ?"
         params.append(user["id"])
     if equipment_id is not None:
-        sql += " AND b.equipment_id = ?"
+        where += " AND b.equipment_id = ?"
         params.append(equipment_id)
-    sql += " ORDER BY b.start_time"
+    if active_after is not None:
+        where += " AND b.status = 'active' AND b.end_time > ?"
+        params.append(_fmt(active_after))
+    return where, params
+
+
+def list_bookings(conn, user, equipment_id=None, limit=None, offset=0, active_after=None):
+    """DEF-06: callers can page through results (limit/offset) instead of
+    always receiving every booking ever made."""
+    where, params = _booking_filters(user, equipment_id, active_after)
+    sql = ("SELECT b.*, e.asset_tag, e.name AS equipment_name, u.username FROM bookings b"
+           " JOIN equipment e ON e.id = b.equipment_id JOIN users u ON u.id = b.user_id"
+           + where + " ORDER BY b.start_time, b.id")
+    if limit is not None:
+        sql += " LIMIT ? OFFSET ?"
+        params += [limit, offset]
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
+
+
+def count_bookings(conn, user, equipment_id=None):
+    where, params = _booking_filters(user, equipment_id, None)
+    return conn.execute("SELECT COUNT(*) FROM bookings b" + where, params).fetchone()[0]
 
 
 def cancel_booking(conn, booking_id, user, now):

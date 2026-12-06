@@ -107,7 +107,17 @@ def equipment_status(eid):
 @api_requires("booking.view")
 def bookings_list():
     eid = request.args.get("equipment_id", type=int)
-    return jsonify(s.list_bookings(get_db(), g.user, eid))
+    try:
+        limit = int(request.args.get("limit", 100))
+        offset = int(request.args.get("offset", 0))
+    except ValueError:
+        raise s.ValidationError("limit and offset must be integers") from None
+    if not 1 <= limit <= s.PAGE_MAX or offset < 0:
+        raise s.ValidationError(f"limit must be 1-{s.PAGE_MAX} and offset >= 0", "limit")
+    rows = s.list_bookings(get_db(), g.user, eid, limit=limit, offset=offset)
+    resp = jsonify(rows)
+    resp.headers["X-Total-Count"] = str(s.count_bookings(get_db(), g.user, eid))
+    return resp
 
 
 @bp.post("/equipment/<int:eid>/bookings")
