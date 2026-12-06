@@ -105,7 +105,8 @@ def equipment_detail(eid):
         eq = s.get_equipment(db, eid)
     except s.NotFound:
         abort(404)
-    bookings = [b for b in s.list_bookings(db, g.user, eid) if b["status"] == "active"]
+    # DEF-11: only bookings that have not yet ended are "upcoming".
+    bookings = s.list_bookings(db, g.user, eid, active_after=now())
     faults = [f for f in s.list_faults(db) if f["equipment_id"] == eid]
     return render_template("equipment_detail.html", eq=eq, bookings=bookings, faults=faults,
                            transitions=sorted(s.TRANSITIONS[eq["status"]]), severities=s.SEVERITIES)
@@ -159,7 +160,7 @@ def equipment_delete(eid):
 @bp.get("/bookings")
 @web_requires("booking.view")
 def bookings():
-    return render_template("bookings.html", bookings=s.list_bookings(get_db(), g.user))
+    return render_template("bookings.html", bookings=s.list_bookings(get_db(), g.user, limit=s.PAGE_MAX))
 
 
 @bp.post("/bookings/<int:bid>/cancel")
