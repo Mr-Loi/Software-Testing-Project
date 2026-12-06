@@ -8,12 +8,13 @@
 {% if can('booking.create') %}
 <section class="card">
   <h2>Book this equipment</h2>
+  <p class="hint" id="tz-hint">All times are UK time (GMT/BST).</p>
   <form method="post" action="{{ url_for('web.equipment_book', eid=eq.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="start_time">Start</label>
-    <input id="start_time" name="start_time" type="datetime-local" required>
+    <input id="start_time" name="start_time" type="datetime-local" aria-describedby="tz-hint" required>
     <label for="end_time">End</label>
-    <input id="end_time" name="end_time" type="datetime-local" required>
+    <input id="end_time" name="end_time" type="datetime-local" aria-describedby="tz-hint" required>
     <label for="purpose">Purpose</label>
     <input id="purpose" name="purpose">
     <button type="submit">Book</button>
