@@ -4,6 +4,7 @@ Every function takes `conn` and, where time matters, `now` (a naive UTC
 datetime) so tests can control the clock deterministically.
 """
 import re
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 
 # ---------------------------------------------------------------------------
@@ -66,6 +67,27 @@ TRANSITIONS = {
 BOOKABLE_STATUSES = {"available", "booked"}
 
 ISO = "%Y-%m-%dT%H:%M"
+
+
+@contextmanager
+def atomic(conn, immediate=False):
+    """Run a group of writes as one transaction (DEF-03/DEF-04).
+
+    The connection is in autocommit mode, so without this every statement
+    commits on its own and a failure part-way leaves partial data. Nested use
+    joins the outer transaction. immediate=True takes the write lock up front,
+    which closes check-then-act races (booking conflict check).
+    """
+    if conn.in_transaction:
+        yield
+        return
+    conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
+    try:
+        yield
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    conn.execute("COMMIT")
 
 
 def _fmt(dt):
@@ -255,10 +277,9 @@ def create_booking(conn, equipment_id, data, user, now):
     purpose = _require_text(data, "purpose", 200, min_len=0, required=False)
     validate_booking_window(start, end, now)
 
-    # BEGIN IMMEDIATE takes the write lock *before* the conflict check so two
-    # concurrent requests cannot both pass the check (check-then-act race).
-    conn.execute("BEGIN IMMEDIATE")
-    try:
+    # The write lock is taken *before* the conflict check so two concurrent
+    # requests cannot both pass the check (check-then-act race).
+    with atomic(conn, immediate=True):
         eq = get_equipment(conn, equipment_id)
         if eq["status"] not in BOOKABLE_STATUSES:
             raise Conflict(f"Equipment is {eq['status']} and cannot be booked")
@@ -285,10 +306,6 @@ def create_booking(conn, equipment_id, data, user, now):
             (equipment_id, user["id"], _fmt(start), _fmt(end), purpose, _fmt(now)),
         )
         audit(conn, now, user["id"], "create", "booking", cur.lastrowid)
-        conn.execute("COMMIT")
-    except Exception:
-        conn.execute("ROLLBACK")
-        raise
     return get_booking(conn, cur.lastrowid)
 
 
@@ -337,19 +354,20 @@ def report_fault(conn, equipment_id, data, user, now):
     severity = data.get("severity")
     if severity not in SEVERITIES:
         raise ValidationError("severity must be one of low, medium, high, critical", "severity")
-    cur = conn.execute(
-        "INSERT INTO faults (equipment_id, reported_by, description, severity, status, reported_at)"
-        " VALUES (?,?,?,?, 'open', ?)",
-        (equipment_id, user["id"], description, severity, _fmt(now)),
-    )
-    audit(conn, now, user["id"], "report", "fault", cur.lastrowid, severity)
-    # Critical faults take the equipment out of service immediately.
-    if severity == "critical":
-        eq = get_equipment(conn, equipment_id)
-        if eq["status"] != "out_of_service":
-            conn.execute("UPDATE equipment SET status = 'out_of_service' WHERE id = ?", (equipment_id,))
-            audit(conn, now, user["id"], "status", "equipment", equipment_id,
-                  f"{eq['status']}->out_of_service (critical fault)")
+    with atomic(conn):
+        cur = conn.execute(
+            "INSERT INTO faults (equipment_id, reported_by, description, severity, status, reported_at)"
+            " VALUES (?,?,?,?, 'open', ?)",
+            (equipment_id, user["id"], description, severity, _fmt(now)),
+        )
+        audit(conn, now, user["id"], "report", "fault", cur.lastrowid, severity)
+        # Critical faults take the equipment out of service immediately.
+        if severity == "critical":
+            eq = get_equipment(conn, equipment_id)
+            if eq["status"] != "out_of_service":
+                conn.execute("UPDATE equipment SET status = 'out_of_service' WHERE id = ?", (equipment_id,))
+                audit(conn, now, user["id"], "status", "equipment", equipment_id,
+                      f"{eq['status']}->out_of_service (critical fault)")
     return get_fault(conn, cur.lastrowid)
 
 
@@ -438,8 +456,9 @@ def start_maintenance(conn, mid, user, now):
     _check_can_work(m, user)
     if m["status"] != "scheduled":
         raise Conflict("Only scheduled maintenance can be started")
-    conn.execute("UPDATE maintenance SET status = 'in_progress' WHERE id = ?", (mid,))
-    change_status(conn, m["equipment_id"], "under_maintenance", user["id"], now, reason="maintenance started")
+    with atomic(conn):
+        conn.execute("UPDATE maintenance SET status = 'in_progress' WHERE id = ?", (mid,))
+        change_status(conn, m["equipment_id"], "under_maintenance", user["id"], now, reason="maintenance started")
     return get_maintenance(conn, mid)
 
 
@@ -448,10 +467,27 @@ def complete_maintenance(conn, mid, user, now):
     _check_can_work(m, user)
     if m["status"] != "in_progress":
         raise Conflict("Only in-progress maintenance can be completed")
-    conn.execute("UPDATE maintenance SET status = 'completed', completed_at = ? WHERE id = ?", (_fmt(now), mid))
-    change_status(conn, m["equipment_id"], "available", user["id"], now, reason="maintenance completed")
-    audit(conn, now, user["id"], "complete", "maintenance", mid)
+    with atomic(conn):
+        conn.execute("UPDATE maintenance SET status = 'completed', completed_at = ? WHERE id = ?", (_fmt(now), mid))
+        # DEF-05: an unresolved critical fault (possibly reported while the work
+        # was in progress) keeps the equipment out of service; otherwise the
+        # completed maintenance returns it to service. This is a system
+        # transition, so it bypasses the manual TRANSITIONS table.
+        open_critical = conn.execute(
+            "SELECT COUNT(*) FROM faults WHERE equipment_id = ? AND severity = 'critical' AND status != 'resolved'",
+            (m["equipment_id"],),
+        ).fetchone()[0]
+        target = "out_of_service" if open_critical else "available"
+        _set_status_system(conn, m["equipment_id"], target, user["id"], now, "maintenance completed")
+        audit(conn, now, user["id"], "complete", "maintenance", mid)
     return get_maintenance(conn, mid)
+
+
+def _set_status_system(conn, equipment_id, new_status, user_id, now, reason):
+    current = get_equipment(conn, equipment_id)["status"]
+    if current != new_status:
+        conn.execute("UPDATE equipment SET status = ? WHERE id = ?", (new_status, equipment_id))
+        audit(conn, now, user_id, "status", "equipment", equipment_id, f"{current}->{new_status} ({reason})")
 
 
 def _check_can_work(m, user):

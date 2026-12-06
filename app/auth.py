@@ -1,4 +1,5 @@
 """Authentication, roles and permission checks."""
+import os
 from datetime import datetime, timedelta
 from functools import wraps
 
@@ -10,6 +11,8 @@ from .db import get_db
 ROLES = ("admin", "technician", "staff")
 MAX_FAILED_LOGINS = 5
 LOCKOUT = timedelta(minutes=15)
+# Tests use a cheaper hash so the suite stays fast; production default is scrypt.
+HASH_METHOD = os.environ.get("LABTRACK_HASH_METHOD", "scrypt")
 
 # Permission matrix: action -> roles allowed. Single source of truth used by
 # both the API and the HTML views, and by the permission tests.
@@ -42,7 +45,7 @@ def create_user(conn, username, password, role):
         raise ValueError("invalid role")
     cur = conn.execute(
         "INSERT INTO users (username, password_hash, role) VALUES (?,?,?)",
-        (username, generate_password_hash(password), role),
+        (username, generate_password_hash(password, method=HASH_METHOD), role),
     )
     return cur.lastrowid
 
@@ -52,7 +55,7 @@ def authenticate(conn, username, password, now):
     row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
     if row is None:
         # Still run a hash check to keep timing similar for unknown users.
-        check_password_hash(generate_password_hash("x"), password or "")
+        check_password_hash(generate_password_hash("x", method=HASH_METHOD), password or "")
         return None, "invalid"
     if row["locked_until"] and datetime.fromisoformat(row["locked_until"]) > now:
         return None, "locked"
