@@ -32,7 +32,12 @@ def service_error(exc):
 @bp.post("/login")
 def login():
     data = body()
-    user, outcome = authenticate(get_db(), data.get("username", ""), data.get("password", ""), now())
+    username, password = data.get("username", ""), data.get("password", "")
+    # DEF-02: non-string values reached sqlite3 parameter binding / the hash
+    # check and raised, giving HTTP 500. Validate types at the boundary.
+    if not isinstance(username, str) or not isinstance(password, str):
+        raise s.ValidationError("username and password must be strings")
+    user, outcome = authenticate(get_db(), username, password, now())
     if outcome == "locked":
         current_app.logger.warning("login_locked", extra={"username": data.get("username")})
         return jsonify(error="Account temporarily locked"), 423
