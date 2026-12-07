@@ -15,9 +15,11 @@ from tests.conftest import FIXED_NOW
 
 pytestmark = pytest.mark.unit
 
+# Manual transitions only. available <-> booked is system-managed (ISS-04,
+# tests/unit/test_booking_status_sync.py) so it is refused here.
 VALID_TRANSITIONS = {
-    ("available", "booked"), ("available", "under_maintenance"), ("available", "out_of_service"),
-    ("booked", "available"), ("booked", "under_maintenance"), ("booked", "out_of_service"),
+    ("available", "under_maintenance"), ("available", "out_of_service"),
+    ("booked", "under_maintenance"), ("booked", "out_of_service"),
     ("under_maintenance", "available"), ("under_maintenance", "out_of_service"),
     ("out_of_service", "under_maintenance"),
 }

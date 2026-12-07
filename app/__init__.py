@@ -50,6 +50,15 @@ def create_app(config=None):
 
     observability.init_app(app)
     app.before_request(load_current_user)
+
+    @app.before_request
+    def reconcile_booked_status():
+        # ISS-04: time passes between requests, so bookings start and end
+        # without any write. Reconcile before every request so every page and
+        # API response shows the true status.
+        from .db import get_db
+        from .services import sync_booking_status
+        sync_booking_status(get_db(), app.config["CLOCK"]())
     app.teardown_appcontext(close_db)
     app.register_blueprint(api.bp)
     app.register_blueprint(web.bp)

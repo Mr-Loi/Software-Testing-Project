@@ -27,7 +27,8 @@ def test_booking_takes_write_lock_before_conflict_check(conn, users, equipment):
     book(conn, equipment, users["staff1"], 10)
     conn.set_trace_callback(None)
     begin = [x for x in statements if x.upper().startswith("BEGIN")]
-    assert begin == ["BEGIN IMMEDIATE"]
+    # the booking transaction comes first; the status sync opens its own afterwards
+    assert begin[0] == "BEGIN IMMEDIATE"
     first_select = next(i for i, x in enumerate(statements) if "FROM bookings" in x)
     assert statements.index("BEGIN IMMEDIATE") < first_select
 
