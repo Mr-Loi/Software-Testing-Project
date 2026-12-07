@@ -1,17 +1,18 @@
-{% extends "base.html" %}{% block title %}Add equipment{% endblock %}
+{% extends "base.html" %}{% block title %}{% if eq %}Edit {{ eq.asset_tag }}{% else %}Add equipment{% endif %}{% endblock %}
 {% block content %}
-<h1>Add equipment</h1>
+<h1>{% if eq %}Edit {{ eq.asset_tag }}{% else %}Add equipment{% endif %}</h1>
 {% if errors.form %}<div class="flash error" role="alert">{{ errors.form }}</div>{% endif %}
 <form method="post" class="card narrow" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% for f, label, hint in [('asset_tag','Asset tag','Format LAB-0000'),('name','Name',''),('location','Location','e.g. Room G.12'),('description','Description','Optional')] %}
   <label for="{{ f }}">{{ label }}</label>
   {% if hint %}<span class="hint" id="{{ f }}-hint">{{ hint }}</span>{% endif %}
-  <input id="{{ f }}" name="{{ f }}" value="{{ form.get(f, '') }}"
+  <input id="{{ f }}" name="{{ f }}" value="{{ form.get(f, '') or '' }}"
     {% if hint %}aria-describedby="{{ f }}-hint{% if errors.get(f) %} {{ f }}-error{% endif %}"{% elif errors.get(f) %}aria-describedby="{{ f }}-error"{% endif %}
     {% if errors.get(f) %}aria-invalid="true"{% endif %}>
   {% if errors.get(f) %}<span class="field-error" id="{{ f }}-error">{{ errors[f] }}</span>{% endif %}
   {% endfor %}
-  <button type="submit">Save</button>
+  <button type="submit">{% if eq %}Save changes{% else %}Save{% endif %}</button>
+  {% if eq %}<a class="button secondary" href="{{ url_for('web.equipment_detail', eid=eq.id) }}">Cancel</a>{% endif %}
 </form>
 {% endblock %}
