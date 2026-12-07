@@ -3,6 +3,9 @@
 <h1>{{ eq.asset_tag }}: {{ eq.name }}</h1>
 <p>Location: {{ eq.location }} · Status: <span class="badge {{ eq.status }}">{{ eq.status|replace('_',' ') }}</span></p>
 {% if eq.description %}<p>{{ eq.description }}</p>{% endif %}
+{% if eq.status == 'booked' %}<p class="hint">Booked status is set automatically while a booking is in progress.</p>{% endif %}
+<p class="actions">{% if can('equipment.update') %}<a class="button" href="{{ url_for('web.equipment_edit', eid=eq.id) }}">Edit details</a>{% endif %}
+{% if can('maintenance.schedule') %} <a class="button" href="{{ url_for('web.maintenance', equipment_id=eq.id) }}">Schedule maintenance</a>{% endif %}</p>
 
 <div class="grid">
 {% if can('booking.create') %}
@@ -52,9 +55,12 @@
 </tbody></table></div>
 
 <h2>Faults</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table><thead><tr><th scope="col">Reported</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Description</th></tr></thead><tbody>
-{% for f in faults %}<tr><td>{{ f.reported_at|replace('T',' ') }}</td><td>{{ f.severity }}</td><td>{{ f.status|replace('_',' ') }}</td><td>{{ f.description }}</td></tr>
-{% else %}<tr><td colspan="4">No faults reported.</td></tr>{% endfor %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table><thead><tr><th scope="col">Reported</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Description</th>{% if can('fault.update') %}<th scope="col">Update</th>{% endif %}</tr></thead><tbody>
+{% for f in faults %}<tr><td>{{ f.reported_at|replace('T',' ') }}</td><td>{{ f.severity }}</td><td>{{ f.status|replace('_',' ') }}</td><td>{{ f.description }}</td>
+{% if can('fault.update') %}<td>{% for nxt in fault_next[f.status]|sort %}<form method="post" action="{{ url_for('web.fault_status', fid=f.id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="{{ nxt }}"><input type="hidden" name="back" value="{{ url_for('web.equipment_detail', eid=eq.id) }}">
+<button type="submit">{% if nxt == 'in_progress' %}Start work{% else %}Resolve{% endif %}<span class="sr-only"> fault {{ f.id }}</span></button></form> {% else %}No action{% endfor %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="5">No faults reported.</td></tr>{% endfor %}
 </tbody></table></div>
 
 {% if can('equipment.delete') %}

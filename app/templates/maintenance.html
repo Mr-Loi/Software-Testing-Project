@@ -1,8 +1,50 @@
 {% extends "base.html" %}{% block title %}Maintenance{% endblock %}
 {% block content %}
 <h1>Maintenance</h1>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table><thead><tr><th scope="col">Equipment</th><th scope="col">Task</th><th scope="col">Due</th><th scope="col">Technician</th><th scope="col">Status</th></tr></thead><tbody>
-{% for m in items %}<tr {% if m.overdue %}class="overdue"{% endif %}><td>{{ m.asset_tag }}</td><td>{{ m.task }}</td><td>{{ m.scheduled_date }}{% if m.overdue %} <strong>(overdue)</strong>{% endif %}</td><td>{{ m.technician or 'Unassigned' }}</td><td>{{ m.status|replace('_',' ') }}</td></tr>
-{% else %}<tr><td colspan="5">No maintenance scheduled.</td></tr>{% endfor %}
+{% if can('maintenance.schedule') %}
+<section class="card">
+  <h2>Schedule maintenance</h2>
+  {% if errors.form %}<div class="flash error" role="alert">{{ errors.form }}</div>{% endif %}
+  <form method="post" action="{{ url_for('web.maintenance_schedule') }}" class="grid" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% set sel = form.get('equipment_id') or (preselect|string if preselect else '') %}
+    <div><label for="m-equipment">Equipment</label>
+      <select id="m-equipment" name="equipment_id" {% if errors.equipment_id %}aria-invalid="true" aria-describedby="m-equipment-error"{% endif %}>
+        <option value="">Choose equipment</option>
+        {% for e in equipment %}<option value="{{ e.id }}" {% if e.id|string == sel %}selected{% endif %}>{{ e.asset_tag }} {{ e.name }}</option>{% endfor %}
+      </select>
+      {% if errors.equipment_id %}<span class="field-error" id="m-equipment-error">{{ errors.equipment_id }}</span>{% endif %}</div>
+    <div><label for="m-task">Task</label>
+      <input id="m-task" name="task" value="{{ form.get('task', '') }}" {% if errors.task %}aria-invalid="true" aria-describedby="m-task-error"{% endif %}>
+      {% if errors.task %}<span class="field-error" id="m-task-error">{{ errors.task }}</span>{% endif %}</div>
+    <div><label for="m-date">Due date</label>
+      <input id="m-date" name="scheduled_date" type="date" min="{{ today }}" value="{{ form.get('scheduled_date', today) }}" {% if errors.scheduled_date %}aria-invalid="true" aria-describedby="m-date-error"{% endif %}>
+      {% if errors.scheduled_date %}<span class="field-error" id="m-date-error">{{ errors.scheduled_date }}</span>{% endif %}</div>
+    <div><label for="m-tech">Technician</label>
+      <select id="m-tech" name="technician_id" {% if errors.technician_id %}aria-invalid="true" aria-describedby="m-tech-error"{% endif %}><option value="">Assign later</option>
+        {% for t in technicians %}<option value="{{ t.id }}" {% if t.id|string == form.get('technician_id') %}selected{% endif %}>{{ t.username }}</option>{% endfor %}
+      </select>
+      {% if errors.technician_id %}<span class="field-error" id="m-tech-error">{{ errors.technician_id }}</span>{% endif %}</div>
+    <div><button type="submit">Schedule</button></div>
+  </form>
+</section>
+{% endif %}
+<p>{% if overdue_only %}Showing overdue tasks only. <a href="{{ url_for('web.maintenance') }}">Show all</a>{% else %}<a href="{{ url_for('web.maintenance', overdue=1) }}">Show overdue only</a>{% endif %}</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Maintenance table (scrolls horizontally on small screens)"><table><thead><tr><th scope="col">Equipment</th><th scope="col">Task</th><th scope="col">Due</th><th scope="col">Technician</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>
+{% for m in items %}{% set open_task = m.status in ['scheduled', 'in_progress'] %}{% set mine = g.user.role == 'admin' or m.technician_id == g.user.id %}
+<tr {% if m.overdue %}class="overdue"{% endif %}><td>{{ m.asset_tag }}</td><td>{{ m.task }}</td><td>{{ m.scheduled_date }}{% if m.overdue %} <strong>(overdue)</strong>{% endif %}</td><td>{{ m.technician or 'Unassigned' }}</td><td>{{ m.status|replace('_',' ') }}</td>
+<td>
+{% if can('maintenance.assign') and open_task %}<form method="post" action="{{ url_for('web.maintenance_assign', mid=m.id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="sr-only" for="assign-{{ m.id }}">Technician for {{ m.asset_tag }} {{ m.task }}</label>
+<select id="assign-{{ m.id }}" name="technician_id">{% for t in technicians %}<option value="{{ t.id }}" {% if t.id == m.technician_id %}selected{% endif %}>{{ t.username }}</option>{% endfor %}</select>
+<button type="submit">Assign<span class="sr-only"> technician to {{ m.asset_tag }} {{ m.task }}</span></button></form>{% endif %}
+{% if can('maintenance.work') and mine and m.status == 'scheduled' %}<form method="post" action="{{ url_for('web.maintenance_start', mid=m.id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Start<span class="sr-only"> {{ m.task }} on {{ m.asset_tag }}</span></button></form>{% endif %}
+{% if can('maintenance.work') and mine and m.status == 'in_progress' %}<form method="post" action="{{ url_for('web.maintenance_complete', mid=m.id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Complete<span class="sr-only"> {{ m.task }} on {{ m.asset_tag }}</span></button></form>{% endif %}
+{% if not open_task %}None{% endif %}
+</td></tr>
+{% else %}<tr><td colspan="6">No maintenance {% if overdue_only %}overdue{% else %}scheduled{% endif %}.</td></tr>{% endfor %}
 </tbody></table></div>
 {% endblock %}
