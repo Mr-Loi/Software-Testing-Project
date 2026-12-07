@@ -56,10 +56,13 @@ STAFF_ACTIVE_BOOKING_LIMIT = 3
 STATUSES = ("available", "booked", "under_maintenance", "out_of_service")
 SEVERITIES = ("low", "medium", "high", "critical")
 
-# Allowed manual status transitions (from -> set of to)
+# Allowed *manual* status transitions (from -> set of to).
+# 'booked' is system-managed (ISS-04): sync_booking_status() sets it while an
+# active booking covers the current time and clears it afterwards, so users
+# cannot set or clear it by hand.
 TRANSITIONS = {
-    "available": {"booked", "under_maintenance", "out_of_service"},
-    "booked": {"available", "under_maintenance", "out_of_service"},
+    "available": {"under_maintenance", "out_of_service"},
+    "booked": {"under_maintenance", "out_of_service"},
     "under_maintenance": {"available", "out_of_service"},
     "out_of_service": {"under_maintenance"},
 }
@@ -253,6 +256,39 @@ def change_status(conn, equipment_id, new_status, user_id, now, reason="manual")
     return get_equipment(conn, equipment_id)
 
 
+def sync_booking_status(conn, now):
+    """ISS-04: keep 'booked' in step with real bookings.
+
+    available -> booked while an active booking covers `now`;
+    booked -> available once none does. Equipment under maintenance or out of
+    service is never touched. Returns the ids that changed.
+    """
+    stamp = _fmt(now)
+    # Runs on every request, so it starts from the (few) bookings active right
+    # now via idx_bookings_active instead of scanning all equipment.
+    with atomic(conn):
+        to_booked = [r[0] for r in conn.execute(
+            "SELECT DISTINCT e.id FROM bookings b JOIN equipment e ON e.id = b.equipment_id"
+            " WHERE b.status = 'active' AND b.start_time <= ? AND b.end_time > ? AND e.status = 'available'"
+            " ORDER BY e.id", (stamp, stamp))]
+        to_free = [r[0] for r in conn.execute(
+            "SELECT id FROM equipment WHERE status = 'booked' AND NOT EXISTS (SELECT 1 FROM bookings b"
+            " WHERE b.equipment_id = equipment.id AND b.status = 'active' AND b.start_time <= ? AND b.end_time > ?)",
+            (stamp, stamp))]
+        for eid in to_booked:
+            conn.execute("UPDATE equipment SET status = 'booked' WHERE id = ?", (eid,))
+            audit(conn, now, None, "status", "equipment", eid, "available->booked (booking started)")
+        for eid in to_free:
+            conn.execute("UPDATE equipment SET status = 'available' WHERE id = ?", (eid,))
+            audit(conn, now, None, "status", "equipment", eid, "booked->available (no active booking)")
+    return to_booked + to_free
+
+
+def list_users(conn, role):
+    return [dict(r) for r in conn.execute(
+        "SELECT id, username, role FROM users WHERE role = ? ORDER BY username", (role,))]
+
+
 # ---------------------------------------------------------------------------
 # Bookings
 # ---------------------------------------------------------------------------
@@ -312,6 +348,7 @@ def create_booking(conn, equipment_id, data, user, now):
             (equipment_id, user["id"], _fmt(start), _fmt(end), purpose, _fmt(now)),
         )
         audit(conn, now, user["id"], "create", "booking", cur.lastrowid)
+    sync_booking_status(conn, now)  # a booking that starts now marks the item booked immediately
     return get_booking(conn, cur.lastrowid)
 
 
@@ -371,6 +408,7 @@ def cancel_booking(conn, booking_id, user, now):
         raise Conflict("Cannot cancel a booking that has already ended")
     conn.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (booking_id,))
     audit(conn, now, user["id"], "cancel", "booking", booking_id)
+    sync_booking_status(conn, now)
     return get_booking(conn, booking_id)
 
 

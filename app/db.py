@@ -74,6 +74,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 
 CREATE INDEX IF NOT EXISTS idx_bookings_equipment ON bookings(equipment_id, status);
+CREATE INDEX IF NOT EXISTS idx_bookings_active ON bookings(status, start_time, end_time);
+CREATE INDEX IF NOT EXISTS idx_equipment_status ON equipment(status);
 CREATE INDEX IF NOT EXISTS idx_maintenance_status ON maintenance(status, scheduled_date);
 CREATE INDEX IF NOT EXISTS idx_faults_status ON faults(status);
 """
