@@ -29,7 +29,8 @@ WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
 PAGES = {
     "staff1": ["/", "/equipment", "/equipment/1", "/bookings", "/faults"],
-    "admin": ["/", "/equipment/new", "/maintenance", "/equipment/3"],
+    "admin": ["/", "/equipment/new", "/maintenance", "/equipment/3", "/equipment/1/edit", "/faults"],
+    "tech1": ["/maintenance", "/faults", "/equipment/3"],
 }
 
 
@@ -169,4 +170,26 @@ def test_scrollable_tables_are_keyboard_reachable(browser, server):
     wrap.focus()
     page.keyboard.press("ArrowRight")
     assert page.evaluate("document.activeElement.classList.contains('table-wrap')")
+    page.context.close()
+
+
+def test_maintenance_form_errors_are_announced(browser, server):
+    """WCAG 3.3.1 on the new scheduling form: submitting empty identifies the error in text."""
+    page = logged_in_page(browser, server, "admin")
+    page.goto(server + "/maintenance")
+    page.click("button:has-text('Schedule')")
+    alert = page.locator("[role=alert], .field-error").first
+    assert "Choose the equipment" in alert.inner_text()
+    assert page.locator("#m-equipment").get_attribute("aria-invalid") == "true"
+    res = run_axe(page)
+    assert not [(v["id"], v["impact"]) for v in res["violations"]]
+    page.context.close()
+
+
+def test_row_buttons_have_distinct_accessible_names(browser, server):
+    """Several 'Start'/'Resolve' buttons in one table must be distinguishable for screen-reader users."""
+    page = logged_in_page(browser, server, "admin")
+    page.goto(server + "/faults")
+    names = page.eval_on_selector_all("td button", "els => els.map(e => e.textContent.trim())")
+    assert names and len(names) == len(set(names)), names
     page.context.close()

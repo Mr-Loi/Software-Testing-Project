@@ -32,7 +32,12 @@ def service_error(exc):
 @bp.post("/login")
 def login():
     data = body()
-    user, outcome = authenticate(get_db(), data.get("username", ""), data.get("password", ""), now())
+    username, password = data.get("username", ""), data.get("password", "")
+    # DEF-02: non-string values reached sqlite3 parameter binding / the hash
+    # check and raised, giving HTTP 500. Validate types at the boundary.
+    if not isinstance(username, str) or not isinstance(password, str):
+        raise s.ValidationError("username and password must be strings")
+    user, outcome = authenticate(get_db(), username, password, now())
     if outcome == "locked":
         current_app.logger.warning("login_locked", extra={"username": data.get("username")})
         return jsonify(error="Account temporarily locked"), 423
@@ -102,7 +107,17 @@ def equipment_status(eid):
 @api_requires("booking.view")
 def bookings_list():
     eid = request.args.get("equipment_id", type=int)
-    return jsonify(s.list_bookings(get_db(), g.user, eid))
+    try:
+        limit = int(request.args.get("limit", 100))
+        offset = int(request.args.get("offset", 0))
+    except ValueError:
+        raise s.ValidationError("limit and offset must be integers") from None
+    if not 1 <= limit <= s.PAGE_MAX or offset < 0:
+        raise s.ValidationError(f"limit must be 1-{s.PAGE_MAX} and offset >= 0", "limit")
+    rows = s.list_bookings(get_db(), g.user, eid, limit=limit, offset=offset)
+    resp = jsonify(rows)
+    resp.headers["X-Total-Count"] = str(s.count_bookings(get_db(), g.user, eid))
+    return resp
 
 
 @bp.post("/equipment/<int:eid>/bookings")

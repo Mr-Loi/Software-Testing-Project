@@ -9,10 +9,10 @@
   <div class="card"><h2>Maintenance</h2><p class="big">{{ report.maintenance_overdue }}</p><p>overdue of {{ report.maintenance_scheduled }} open</p></div>
 </section>
 <h2>Equipment by status</h2>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls horizontally on small screens)"><table>
   <thead><tr><th scope="col">Status</th><th scope="col">Count</th></tr></thead>
   <tbody>{% for k, v in report.equipment_by_status.items() %}<tr><td>{{ k|replace('_',' ') }}</td><td>{{ v }}</td></tr>{% endfor %}</tbody>
-</table>
+</table></div>
 {% else %}
 <p>Welcome, {{ g.user.username }}. Use <a href="{{ url_for('web.equipment_list') }}">Equipment</a> to find and book items.</p>
 {% endif %}

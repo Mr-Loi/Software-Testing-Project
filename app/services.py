@@ -4,6 +4,7 @@ Every function takes `conn` and, where time matters, `now` (a naive UTC
 datetime) so tests can control the clock deterministically.
 """
 import re
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 
 # ---------------------------------------------------------------------------
@@ -55,10 +56,13 @@ STAFF_ACTIVE_BOOKING_LIMIT = 3
 STATUSES = ("available", "booked", "under_maintenance", "out_of_service")
 SEVERITIES = ("low", "medium", "high", "critical")
 
-# Allowed manual status transitions (from -> set of to)
+# Allowed *manual* status transitions (from -> set of to).
+# 'booked' is system-managed (ISS-04): sync_booking_status() sets it while an
+# active booking covers the current time and clears it afterwards, so users
+# cannot set or clear it by hand.
 TRANSITIONS = {
-    "available": {"booked", "under_maintenance", "out_of_service"},
-    "booked": {"available", "under_maintenance", "out_of_service"},
+    "available": {"under_maintenance", "out_of_service"},
+    "booked": {"under_maintenance", "out_of_service"},
     "under_maintenance": {"available", "out_of_service"},
     "out_of_service": {"under_maintenance"},
 }
@@ -66,6 +70,27 @@ TRANSITIONS = {
 BOOKABLE_STATUSES = {"available", "booked"}
 
 ISO = "%Y-%m-%dT%H:%M"
+
+
+@contextmanager
+def atomic(conn, immediate=False):
+    """Run a group of writes as one transaction (DEF-03/DEF-04).
+
+    The connection is in autocommit mode, so without this every statement
+    commits on its own and a failure part-way leaves partial data. Nested use
+    joins the outer transaction. immediate=True takes the write lock up front,
+    which closes check-then-act races (booking conflict check).
+    """
+    if conn.in_transaction:
+        yield
+        return
+    conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
+    try:
+        yield
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    conn.execute("COMMIT")
 
 
 def _fmt(dt):
@@ -166,7 +191,8 @@ def update_equipment(conn, equipment_id, data, user_id, now):
         raise ValidationError("No updatable fields supplied")
     sets = ", ".join(f"{k} = ?" for k in clean)
     try:
-        conn.execute(f"UPDATE equipment SET {sets} WHERE id = ?", (*clean.values(), equipment_id))  # nosec B608 - keys are whitelisted
+        # column names come from validate_equipment's fixed whitelist, never from user input
+        conn.execute(f"UPDATE equipment SET {sets} WHERE id = ?", (*clean.values(), equipment_id))  # noqa: S608  # nosec B608
     except Exception as exc:
         if "UNIQUE" in str(exc):
             raise Conflict("asset_tag already exists", "asset_tag") from None
@@ -192,12 +218,17 @@ def delete_equipment(conn, equipment_id, user_id, now):
     audit(conn, now, user_id, "delete", "equipment", equipment_id)
 
 
+def _escape_like(text):
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def search_equipment(conn, q=None, status=None, location=None):
     sql = "SELECT * FROM equipment WHERE 1=1"
     params = []
     if q:
-        sql += " AND (name LIKE ? OR asset_tag LIKE ? OR description LIKE ?)"
-        like = f"%{q}%"
+        # DEF-12: escape LIKE wildcards so '%' and '_' are matched literally.
+        sql += " AND (name LIKE ? ESCAPE '\\' OR asset_tag LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')"
+        like = f"%{_escape_like(q)}%"
         params += [like, like, like]
     if status:
         if status not in STATUSES:
@@ -205,15 +236,15 @@ def search_equipment(conn, q=None, status=None, location=None):
         sql += " AND status = ?"
         params.append(status)
     if location:
-        sql += " AND location LIKE ?"
-        params.append(f"%{location}%")
+        sql += " AND location LIKE ? ESCAPE '\\'"
+        params.append(f"%{_escape_like(location)}%")
     sql += " ORDER BY asset_tag"
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
 
 def change_status(conn, equipment_id, new_status, user_id, now, reason="manual"):
     eq = get_equipment(conn, equipment_id)
-    if new_status not in STATUSES:
+    if not isinstance(new_status, str) or new_status not in STATUSES:
         raise ValidationError("Unknown status", "status")
     current = eq["status"]
     if new_status == current:
@@ -223,6 +254,39 @@ def change_status(conn, equipment_id, new_status, user_id, now, reason="manual")
     conn.execute("UPDATE equipment SET status = ? WHERE id = ?", (new_status, equipment_id))
     audit(conn, now, user_id, "status", "equipment", equipment_id, f"{current}->{new_status} ({reason})")
     return get_equipment(conn, equipment_id)
+
+
+def sync_booking_status(conn, now):
+    """ISS-04: keep 'booked' in step with real bookings.
+
+    available -> booked while an active booking covers `now`;
+    booked -> available once none does. Equipment under maintenance or out of
+    service is never touched. Returns the ids that changed.
+    """
+    stamp = _fmt(now)
+    # Runs on every request, so it starts from the (few) bookings active right
+    # now via idx_bookings_active instead of scanning all equipment.
+    with atomic(conn):
+        to_booked = [r[0] for r in conn.execute(
+            "SELECT DISTINCT e.id FROM bookings b JOIN equipment e ON e.id = b.equipment_id"
+            " WHERE b.status = 'active' AND b.start_time <= ? AND b.end_time > ? AND e.status = 'available'"
+            " ORDER BY e.id", (stamp, stamp))]
+        to_free = [r[0] for r in conn.execute(
+            "SELECT id FROM equipment WHERE status = 'booked' AND NOT EXISTS (SELECT 1 FROM bookings b"
+            " WHERE b.equipment_id = equipment.id AND b.status = 'active' AND b.start_time <= ? AND b.end_time > ?)",
+            (stamp, stamp))]
+        for eid in to_booked:
+            conn.execute("UPDATE equipment SET status = 'booked' WHERE id = ?", (eid,))
+            audit(conn, now, None, "status", "equipment", eid, "available->booked (booking started)")
+        for eid in to_free:
+            conn.execute("UPDATE equipment SET status = 'available' WHERE id = ?", (eid,))
+            audit(conn, now, None, "status", "equipment", eid, "booked->available (no active booking)")
+    return to_booked + to_free
+
+
+def list_users(conn, role):
+    return [dict(r) for r in conn.execute(
+        "SELECT id, username, role FROM users WHERE role = ? ORDER BY username", (role,))]
 
 
 # ---------------------------------------------------------------------------
@@ -255,10 +319,9 @@ def create_booking(conn, equipment_id, data, user, now):
     purpose = _require_text(data, "purpose", 200, min_len=0, required=False)
     validate_booking_window(start, end, now)
 
-    # BEGIN IMMEDIATE takes the write lock *before* the conflict check so two
-    # concurrent requests cannot both pass the check (check-then-act race).
-    conn.execute("BEGIN IMMEDIATE")
-    try:
+    # The write lock is taken *before* the conflict check so two concurrent
+    # requests cannot both pass the check (check-then-act race).
+    with atomic(conn, immediate=True):
         eq = get_equipment(conn, equipment_id)
         if eq["status"] not in BOOKABLE_STATUSES:
             raise Conflict(f"Equipment is {eq['status']} and cannot be booked")
@@ -285,10 +348,7 @@ def create_booking(conn, equipment_id, data, user, now):
             (equipment_id, user["id"], _fmt(start), _fmt(end), purpose, _fmt(now)),
         )
         audit(conn, now, user["id"], "create", "booking", cur.lastrowid)
-        conn.execute("COMMIT")
-    except Exception:
-        conn.execute("ROLLBACK")
-        raise
+    sync_booking_status(conn, now)  # a booking that starts now marks the item booked immediately
     return get_booking(conn, cur.lastrowid)
 
 
@@ -299,18 +359,43 @@ def get_booking(conn, booking_id):
     return dict(row)
 
 
-def list_bookings(conn, user, equipment_id=None):
-    sql = "SELECT b.*, e.asset_tag, e.name AS equipment_name, u.username FROM bookings b" \
-          " JOIN equipment e ON e.id = b.equipment_id JOIN users u ON u.id = b.user_id WHERE 1=1"
-    params = []
+PAGE_MAX = 500
+
+
+def _booking_filters(user, equipment_id, active_after):
+    where, params = " WHERE 1=1", []
     if user["role"] == "staff":
-        sql += " AND b.user_id = ?"
+        where += " AND b.user_id = ?"
         params.append(user["id"])
     if equipment_id is not None:
-        sql += " AND b.equipment_id = ?"
+        where += " AND b.equipment_id = ?"
         params.append(equipment_id)
-    sql += " ORDER BY b.start_time"
+    if active_after is not None:
+        where += " AND b.status = 'active' AND b.end_time > ?"
+        params.append(_fmt(active_after))
+    return where, params
+
+
+def list_bookings(conn, user, equipment_id=None, limit=None, offset=0, active_after=None):
+    """DEF-06: callers can page through results (limit/offset) instead of
+    always receiving every booking ever made."""
+    where, params = _booking_filters(user, equipment_id, active_after)
+    # `where` is built only from fixed literals in _booking_filters; every value is
+    # bound as a ? parameter. SAST finding B608/S608 triaged as a false positive
+    # (docs/threat-model.md; tests/security/test_security.py::test_sql_injection_in_search).
+    base = ("SELECT b.*, e.asset_tag, e.name AS equipment_name, u.username FROM bookings b"
+            " JOIN equipment e ON e.id = b.equipment_id JOIN users u ON u.id = b.user_id")
+    sql = base + where + " ORDER BY b.start_time, b.id"  # noqa: S608  # nosec B608
+    if limit is not None:
+        sql += " LIMIT ? OFFSET ?"
+        params += [limit, offset]
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
+
+
+def count_bookings(conn, user, equipment_id=None):
+    where, params = _booking_filters(user, equipment_id, None)
+    sql = "SELECT COUNT(*) FROM bookings b" + where  # noqa: S608  # nosec B608
+    return conn.execute(sql, params).fetchone()[0]
 
 
 def cancel_booking(conn, booking_id, user, now):
@@ -323,6 +408,7 @@ def cancel_booking(conn, booking_id, user, now):
         raise Conflict("Cannot cancel a booking that has already ended")
     conn.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (booking_id,))
     audit(conn, now, user["id"], "cancel", "booking", booking_id)
+    sync_booking_status(conn, now)
     return get_booking(conn, booking_id)
 
 
@@ -337,19 +423,20 @@ def report_fault(conn, equipment_id, data, user, now):
     severity = data.get("severity")
     if severity not in SEVERITIES:
         raise ValidationError("severity must be one of low, medium, high, critical", "severity")
-    cur = conn.execute(
-        "INSERT INTO faults (equipment_id, reported_by, description, severity, status, reported_at)"
-        " VALUES (?,?,?,?, 'open', ?)",
-        (equipment_id, user["id"], description, severity, _fmt(now)),
-    )
-    audit(conn, now, user["id"], "report", "fault", cur.lastrowid, severity)
-    # Critical faults take the equipment out of service immediately.
-    if severity == "critical":
-        eq = get_equipment(conn, equipment_id)
-        if eq["status"] != "out_of_service":
-            conn.execute("UPDATE equipment SET status = 'out_of_service' WHERE id = ?", (equipment_id,))
-            audit(conn, now, user["id"], "status", "equipment", equipment_id,
-                  f"{eq['status']}->out_of_service (critical fault)")
+    with atomic(conn):
+        cur = conn.execute(
+            "INSERT INTO faults (equipment_id, reported_by, description, severity, status, reported_at)"
+            " VALUES (?,?,?,?, 'open', ?)",
+            (equipment_id, user["id"], description, severity, _fmt(now)),
+        )
+        audit(conn, now, user["id"], "report", "fault", cur.lastrowid, severity)
+        # Critical faults take the equipment out of service immediately.
+        if severity == "critical":
+            eq = get_equipment(conn, equipment_id)
+            if eq["status"] != "out_of_service":
+                conn.execute("UPDATE equipment SET status = 'out_of_service' WHERE id = ?", (equipment_id,))
+                audit(conn, now, user["id"], "status", "equipment", equipment_id,
+                      f"{eq['status']}->out_of_service (critical fault)")
     return get_fault(conn, cur.lastrowid)
 
 
@@ -375,7 +462,9 @@ FAULT_TRANSITIONS = {"open": {"in_progress", "resolved"}, "in_progress": {"resol
 
 def update_fault_status(conn, fault_id, new_status, user, now):
     f = get_fault(conn, fault_id)
-    if new_status not in FAULT_TRANSITIONS:
+    # DEF-01: a JSON list/dict is unhashable, so the dict membership test below
+    # raised TypeError (HTTP 500). Reject non-strings first.
+    if not isinstance(new_status, str) or new_status not in FAULT_TRANSITIONS:
         raise ValidationError("Unknown fault status", "status")
     if new_status not in FAULT_TRANSITIONS[f["status"]]:
         raise Conflict(f"Invalid fault transition {f['status']} -> {new_status}")
@@ -438,8 +527,9 @@ def start_maintenance(conn, mid, user, now):
     _check_can_work(m, user)
     if m["status"] != "scheduled":
         raise Conflict("Only scheduled maintenance can be started")
-    conn.execute("UPDATE maintenance SET status = 'in_progress' WHERE id = ?", (mid,))
-    change_status(conn, m["equipment_id"], "under_maintenance", user["id"], now, reason="maintenance started")
+    with atomic(conn):
+        conn.execute("UPDATE maintenance SET status = 'in_progress' WHERE id = ?", (mid,))
+        change_status(conn, m["equipment_id"], "under_maintenance", user["id"], now, reason="maintenance started")
     return get_maintenance(conn, mid)
 
 
@@ -448,10 +538,27 @@ def complete_maintenance(conn, mid, user, now):
     _check_can_work(m, user)
     if m["status"] != "in_progress":
         raise Conflict("Only in-progress maintenance can be completed")
-    conn.execute("UPDATE maintenance SET status = 'completed', completed_at = ? WHERE id = ?", (_fmt(now), mid))
-    change_status(conn, m["equipment_id"], "available", user["id"], now, reason="maintenance completed")
-    audit(conn, now, user["id"], "complete", "maintenance", mid)
+    with atomic(conn):
+        conn.execute("UPDATE maintenance SET status = 'completed', completed_at = ? WHERE id = ?", (_fmt(now), mid))
+        # DEF-05: an unresolved critical fault (possibly reported while the work
+        # was in progress) keeps the equipment out of service; otherwise the
+        # completed maintenance returns it to service. This is a system
+        # transition, so it bypasses the manual TRANSITIONS table.
+        open_critical = conn.execute(
+            "SELECT COUNT(*) FROM faults WHERE equipment_id = ? AND severity = 'critical' AND status != 'resolved'",
+            (m["equipment_id"],),
+        ).fetchone()[0]
+        target = "out_of_service" if open_critical else "available"
+        _set_status_system(conn, m["equipment_id"], target, user["id"], now, "maintenance completed")
+        audit(conn, now, user["id"], "complete", "maintenance", mid)
     return get_maintenance(conn, mid)
+
+
+def _set_status_system(conn, equipment_id, new_status, user_id, now, reason):
+    current = get_equipment(conn, equipment_id)["status"]
+    if current != new_status:
+        conn.execute("UPDATE equipment SET status = ? WHERE id = ?", (new_status, equipment_id))
+        audit(conn, now, user_id, "status", "equipment", equipment_id, f"{current}->{new_status} ({reason})")
 
 
 def _check_can_work(m, user):
@@ -487,10 +594,10 @@ def list_maintenance(conn, today, overdue_only=False):
 
 
 def summary_report(conn, now):
-    by_status = {s: 0 for s in STATUSES}
+    by_status = dict.fromkeys(STATUSES, 0)
     for r in conn.execute("SELECT status, COUNT(*) c FROM equipment GROUP BY status"):
         by_status[r["status"]] = r["c"]
-    faults = {s: 0 for s in SEVERITIES}
+    faults = dict.fromkeys(SEVERITIES, 0)
     for r in conn.execute("SELECT severity, COUNT(*) c FROM faults WHERE status != 'resolved' GROUP BY severity"):
         faults[r["severity"]] = r["c"]
     today = now.date()
