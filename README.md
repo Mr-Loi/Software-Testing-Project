@@ -37,7 +37,7 @@ tests/performance Q4 concurrency, fault injection, recovery
 scripts/        perf experiment, perf/mutation gates, exploratory capture, mutant classifier, issue creation
 docs/           strategy, requirements + adaptive risk register + traceability, threat model, defect log,
                 exploratory/a11y, performance/reliability/observability, mutation analysis, release decision,
-                AI usage, team workflow
+                team workflow
 evidence/       raw outputs: run1_baseline (before fixes), run2 regressions-before-fix, run3_after_fix,
                 mutation runs 1-5, static analysis, exploratory screenshots, local CI run
 .github/workflows/ci.yml  5-stage pipeline with quality gates
