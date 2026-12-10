@@ -1,0 +1,53 @@
+app/__init__.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+app/clock.py:14:40: UP017 [*] Use `datetime.UTC` alias
+app/services.py:191:22: S608 Possible SQL injection vector through string-based query construction
+app/services.py:345:12: S608 Possible SQL injection vector through string-based query construction
+app/services.py:356:25: S608 Possible SQL injection vector through string-based query construction
+app/services.py:554:17: C420 [*] Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead
+app/services.py:557:14: C420 [*] Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead
+app/web.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/classify_mutants.py:13:1: E401 [*] Multiple imports on one line
+scripts/classify_mutants.py:13:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/classify_mutants.py:13:37: F401 [*] `sys` imported but unused
+scripts/classify_mutants.py:15:38: E741 Ambiguous variable name: `l`
+scripts/classify_mutants.py:15:58: S607 Starting a process with a partial executable path
+scripts/classify_mutants.py:15:121: E501 Line too long (151 > 120)
+scripts/classify_mutants.py:18:12: S603 `subprocess` call: check for execution of untrusted input
+scripts/classify_mutants.py:18:27: S607 Starting a process with a partial executable path
+scripts/classify_mutants.py:19:32: E741 Ambiguous variable name: `l`
+scripts/classify_mutants.py:20:31: E741 Ambiguous variable name: `l`
+scripts/exploratory_capture.py:4:1: E401 [*] Multiple imports on one line
+scripts/exploratory_capture.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/exploratory_capture.py:7:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/exploratory_capture.py:17:38: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:20:16: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:20:30: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:21:39: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:29:33: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:29:61: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:29:93: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:29:121: E501 Line too long (125 > 120)
+scripts/exploratory_capture.py:36:55: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:37:34: E702 Multiple statements on one line (semicolon)
+scripts/exploratory_capture.py:39:15: E702 Multiple statements on one line (semicolon)
+scripts/perf_experiment.py:81:58: B023 Function definition does not bind loop variable `c`
+scripts/perf_experiment.py:82:52: B023 Function definition does not bind loop variable `c`
+scripts/perf_experiment.py:82:76: B023 Function definition does not bind loop variable `n`
+scripts/perf_experiment.py:83:59: B023 Function definition does not bind loop variable `c`
+scripts/perf_experiment.py:84:53: B023 Function definition does not bind loop variable `c`
+scripts/perf_experiment.py:85:62: B023 Function definition does not bind loop variable `c`
+scripts/perf_experiment.py:86:45: B023 Function definition does not bind loop variable `counter`
+scripts/perf_experiment.py:86:56: B023 Function definition does not bind loop variable `n`
+tests/integration/test_api_workflows.py:65:121: E501 Line too long (121 > 120)
+tests/integration/test_regressions.py:102:41: UP017 [*] Use `datetime.UTC` alias
+tests/integration/test_regressions.py:103:43: UP017 [*] Use `datetime.UTC` alias
+tests/integration/test_regressions.py:104:42: UP017 [*] Use `datetime.UTC` alias
+tests/integration/test_regressions.py:105:41: UP017 [*] Use `datetime.UTC` alias
+tests/unit/test_mutation_gaps.py:32:121: E501 Line too long (121 > 120)
+tests/unit/test_mutation_gaps.py:62:121: E501 Line too long (121 > 120)
+tests/unit/test_mutation_gaps.py:111:121: E501 Line too long (122 > 120)
+tests/unit/test_mutation_gaps.py:155:121: E501 Line too long (122 > 120)
+tests/unit/test_mutation_gaps.py:339:121: E501 Line too long (121 > 120)
+tests/unit/test_mutation_gaps.py:351:121: E501 Line too long (121 > 120)
+Found 51 errors.
+[*] 15 fixable with the `--fix` option.

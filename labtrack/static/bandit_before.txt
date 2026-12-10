@@ -1,0 +1,52 @@
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.13.18
+[manager]	WARNING	Test in comment: keys is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: are is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: whitelisted is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B608), but no failed test on file app/services.py:191
+Run started:2026-11-13 18:00:58.284215+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: app/services.py:345:11
+344	    where, params = _booking_filters(user, equipment_id, active_after)
+345	    sql = ("SELECT b.*, e.asset_tag, e.name AS equipment_name, u.username FROM bookings b"
+346	           " JOIN equipment e ON e.id = b.equipment_id JOIN users u ON u.id = b.user_id"
+347	           + where + " ORDER BY b.start_time, b.id")
+348	    if limit is not None:
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: app/services.py:356:24
+355	    where, params = _booking_filters(user, equipment_id, None)
+356	    return conn.execute("SELECT COUNT(*) FROM bookings b" + where, params).fetchone()[0]
+357
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 1057
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 1
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 2
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 1
+		High: 0
+Files skipped (0):

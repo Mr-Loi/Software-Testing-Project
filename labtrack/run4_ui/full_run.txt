@@ -1,0 +1,48 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/claude/labtrack
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.13.5, anyio-4.15.1, hypothesis-6.170.15, benchmark-5.3.1, cov-7.1.0
+collected 449 items
+
+tests/accessibility/test_a11y.py .......................                 [  5%]
+tests/integration/test_api_workflows.py .................                [  8%]
+tests/integration/test_regressions.py ...........................        [ 14%]
+tests/integration/test_robustness_fuzz.py .........                      [ 16%]
+tests/integration/test_web.py ......                                     [ 18%]
+tests/integration/test_web_screens.py ..........................         [ 24%]
+tests/performance/test_reliability.py .......                            [ 25%]
+tests/security/test_security.py ........................................ [ 34%]
+...........................                                              [ 40%]
+tests/unit/test_auth_and_properties.py ................................. [ 47%]
+................                                                         [ 51%]
+tests/unit/test_booking_rules.py ....................................... [ 60%]
+...                                                                      [ 60%]
+tests/unit/test_booking_status_sync.py .......................           [ 65%]
+tests/unit/test_equipment_validation.py .............................    [ 72%]
+tests/unit/test_fix_logic.py ...............                             [ 75%]
+tests/unit/test_mutation_gaps.py ....................................... [ 84%]
+.........                                                                [ 86%]
+tests/unit/test_status_faults_maintenance.py ........................... [ 92%]
+..................................                                       [100%]
+
+----- generated xml file: /home/claude/labtrack/evidence/run4_ui/junit.xml -----
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                   Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------
+app/__init__.py           64      5      6      1    91%   43->45, 94-98
+app/api.py               127      2     12      0    99%   113-114
+app/auth.py               61      1     20      2    96%   45, 77->exit
+app/clock.py               5      0      0      0   100%
+app/db.py                 19      0      4      0   100%
+app/observability.py      55      6     12      1    87%   52, 69-78
+app/services.py          379      2    138      2    99%   182, 199
+app/web.py               216     26     26      1    89%   53, 60-61, 78-80, 152, 161-166, 172-178, 190-195
+------------------------------------------------------------------
+TOTAL                    926     42    218      7    96%
+Coverage HTML written to dir evidence/run4_ui/coverage_html
+============================= 449 passed in 30.58s =============================

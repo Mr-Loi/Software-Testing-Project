@@ -1,0 +1,116 @@
+.....................F......F..F                                         [100%]
+=================================== FAILURES ===================================
+__________________________ test_web_booking_feedback ___________________________
+
+app = <Flask 'app'>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+
+    def test_web_booking_feedback(app, admin_eq):
+        c, token = web_login(app, "staff1")
+        url = f"/equipment/{admin_eq['id']}/book"
+        r = c.post(url, data={"csrf_token": token, "start_time": "2026-11-17T10:00", "end_time": "2026-11-17T09:00"},
+                   follow_redirects=True)
+>       assert b"Booking failed" in r.data and b'role="alert"' in r.data
+E       AssertionError: assert (b'Booking failed' in b'<!doctype html>\n<html lang=en>\n<title>400 Bad Request</title>\n<h1>Bad Request</h1>\n<p>Missing or invalid CSRF token</p>\n')
+E        +  where b'<!doctype html>\n<html lang=en>\n<title>400 Bad Request</title>\n<h1>Bad Request</h1>\n<p>Missing or invalid CSRF token</p>\n' = <WrapperTestResponse 120 bytes [400 BAD REQUEST]>.data
+
+tests/integration/test_web_and_robustness.py:51: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794591521.906, "level": "INFO", "event": "request", "request_id": "2900157a5ce9", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.45, "user": null}
+{"ts": 1794591521.909, "level": "INFO", "event": "request", "request_id": "f8df412bf911", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.71, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794591521.914, "level": "INFO", "event": "request", "request_id": "c3fdfe2cd644", "method": "GET", "path": "/login", "status": 200, "ms": 3.79, "user": null}
+{"ts": 1794591521.915, "level": "INFO", "event": "request", "request_id": "dd2d3c26a9a3", "method": "POST", "path": "/login", "status": 302, "ms": 0.53, "user": null}
+{"ts": 1794591521.916, "level": "INFO", "event": "request", "request_id": "449fec100fc5", "method": "POST", "path": "/equipment/1/book", "status": 400, "ms": 0.36, "user": "staff1"}
+__________ test_api_never_returns_5xx[post-/api/faults/{fid}/status] ___________
+
+fuzz_ctx = (<FlaskClient <Flask 'app'>>, {'eid': 1, 'fid': 1, 'mid': 1})
+method = 'post', path = '/api/faults/{fid}/status'
+
+    @pytest.mark.parametrize("method,path", WRITE_ENDPOINTS)
+>   @settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_web_and_robustness.py:95:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fuzz_ctx = (<FlaskClient <Flask 'app'>>, {'eid': 1, 'fid': 1, 'mid': 1})
+method = 'post', path = '/api/faults/{fid}/status'
+payload = {'asset_tag': None, 'name': None, 'status': []}
+
+    @pytest.mark.parametrize("method,path", WRITE_ENDPOINTS)
+    @settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
+    @given(payload=payloads)
+    def test_api_never_returns_5xx(fuzz_ctx, method, path, payload):
+        admin, ids = fuzz_ctx
+        r = getattr(admin, method)(path.format(**ids), json=payload)
+>       assert r.status_code < 500, (path, payload, r.status_code)
+E       AssertionError: ('/api/faults/{fid}/status', {'asset_tag': None, 'name': None, 'status': []}, 500)
+E       assert 500 < 500
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E       Failing test case: test_api_never_returns_5xx(
+E           fuzz_ctx=(<FlaskClient <Flask 'app'>>, {'eid': 1, 'fid': 1, 'mid': 1}),
+E           method='post',
+E           path='/api/faults/{fid}/status',
+E           payload={'asset_tag': None, 'name': None, 'status': []},
+E       )
+
+tests/integration/test_web_and_robustness.py:100: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794591523.088, "level": "INFO", "event": "request", "request_id": "2f46e408a3a6", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.56, "user": null}
+{"ts": 1794591523.091, "level": "INFO", "event": "request", "request_id": "6e76dd6a543d", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.33, "user": "admin"}
+{"ts": 1794591523.094, "level": "INFO", "event": "request", "request_id": "2b874ce75671", "method": "POST", "path": "/api/equipment/1/faults", "status": 201, "ms": 2.48, "user": "admin"}
+{"ts": 1794591523.097, "level": "INFO", "event": "request", "request_id": "4be8c9de103d", "method": "POST", "path": "/api/equipment/1/maintenance", "status": 201, "ms": 2.36, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794591523.101, "level": "ERROR", "event": "Exception on /api/faults/1/status [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 89, in wrapper\n    return fn(*a, **kw)\n  File \"/home/claude/labtrack/app/api.py\", line 137, in fault_status\n    return jsonify(s.update_fault_status(get_db(), fid, body().get(\"status\"), g.user, now()))\n                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/services.py\", line 378, in update_fault_status\n    if new_status not in FAULT_TRANSITIONS:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unhashable type: 'list'"}
+{"ts": 1794591523.102, "level": "INFO", "event": "request", "request_id": "ef1cef55b86b", "method": "POST", "path": "/api/faults/1/status", "status": 500, "ms": 1.8, "user": "admin"}
+{"ts": 1794591523.112, "level": "ERROR", "event": "Exception on /api/faults/1/status [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 89, in wrapper\n    return fn(*a, **kw)\n  File \"/home/claude/labtrack/app/api.py\", line 137, in fault_status\n    return jsonify(s.update_fault_status(get_db(), fid, body().get(\"status\"), g.user, now()))\n                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/services.py\", line 378, in update_fault_status\n    if new_status not in FAULT_TRANSITIONS:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unhashable type: 'list'"}
+{"ts": 1794591523.113, "level": "INFO", "event": "request", "request_id": "ad47ed43570c", "method": "POST", "path": "/api/faults/1/status", "status": 500, "ms": 1.13, "user": "admin"}
+_________________ test_api_never_returns_5xx[post-/api/login] __________________
+
+fuzz_ctx = (<FlaskClient <Flask 'app'>>, {'eid': 1, 'fid': 1, 'mid': 1})
+method = 'post', path = '/api/login'
+
+    @pytest.mark.parametrize("method,path", WRITE_ENDPOINTS)
+>   @settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_web_and_robustness.py:95:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+fuzz_ctx = (<FlaskClient <Flask 'app'>>, {'eid': 1, 'fid': 1, 'mid': 1})
+method = 'post', path = '/api/login', payload = {'username': []}
+
+    @pytest.mark.parametrize("method,path", WRITE_ENDPOINTS)
+    @settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
+    @given(payload=payloads)
+    def test_api_never_returns_5xx(fuzz_ctx, method, path, payload):
+        admin, ids = fuzz_ctx
+        r = getattr(admin, method)(path.format(**ids), json=payload)
+>       assert r.status_code < 500, (path, payload, r.status_code)
+E       AssertionError: ('/api/login', {'username': []}, 500)
+E       assert 500 < 500
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E       Failing test case: test_api_never_returns_5xx(
+E           fuzz_ctx=(<FlaskClient <Flask 'app'>>, {'eid': 1, 'fid': 1, 'mid': 1}),
+E           method='post',
+E           path='/api/login',
+E           payload={'username': []},
+E       )
+
+tests/integration/test_web_and_robustness.py:100: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794591523.968, "level": "INFO", "event": "request", "request_id": "5883ec29afab", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.81, "user": null}
+{"ts": 1794591523.972, "level": "INFO", "event": "request", "request_id": "3e674029b431", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.76, "user": "admin"}
+{"ts": 1794591523.976, "level": "INFO", "event": "request", "request_id": "b6fd1a2f8e88", "method": "POST", "path": "/api/equipment/1/faults", "status": 201, "ms": 3.04, "user": "admin"}
+{"ts": 1794591523.98, "level": "INFO", "event": "request", "request_id": "2b0f4669e5fc", "method": "POST", "path": "/api/equipment/1/maintenance", "status": 201, "ms": 3.2, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794591523.984, "level": "ERROR", "event": "Exception on /api/login [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/api.py\", line 35, in login\n    user, outcome = authenticate(get_db(), data.get(\"username\", \"\"), data.get(\"password\", \"\"), now())\n                    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 55, in authenticate\n    row = conn.execute(\"SELECT * FROM users WHERE username = ?\", (username,)).fetchone()\n          ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.ProgrammingError: Error binding parameter 1: type 'list' is not supported"}
+{"ts": 1794591523.985, "level": "INFO", "event": "request", "request_id": "dbdb968e2bba", "method": "POST", "path": "/api/login", "status": 500, "ms": 1.43, "user": "admin"}
+{"ts": 1794591523.992, "level": "ERROR", "event": "Exception on /api/login [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/api.py\", line 35, in login\n    user, outcome = authenticate(get_db(), data.get(\"username\", \"\"), data.get(\"password\", \"\"), now())\n                    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 55, in authenticate\n    row = conn.execute(\"SELECT * FROM users WHERE username = ?\", (username,)).fetchone()\n          ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.ProgrammingError: Error binding parameter 1: type 'list' is not supported"}
+{"ts": 1794591523.993, "level": "INFO", "event": "request", "request_id": "e8a5211d6b96", "method": "POST", "path": "/api/login", "status": 500, "ms": 1.37, "user": "admin"}
+=========================== short test summary info ============================
+FAILED tests/integration/test_web_and_robustness.py::test_web_booking_feedback
+FAILED tests/integration/test_web_and_robustness.py::test_api_never_returns_5xx[post-/api/faults/{fid}/status]
+FAILED tests/integration/test_web_and_robustness.py::test_api_never_returns_5xx[post-/api/login]
+3 failed, 29 passed in 3.23s

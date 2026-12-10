@@ -1,0 +1,29 @@
+== EQ-AUDIT: 84
+== EQ-ROWKEY: 21
+== EQ-SQLCASE: 72
+== MSG: 45
+== OTHER: 6
+
+[app.services.x_validate_equipment__mutmut_74]
+  - out["description"] = _require_text(data, "description", DESCRIPTION_MAX, min_len=0, required=False)
+  + out["description"] = _require_text(data, "description", DESCRIPTION_MAX, min_len=0, required=None)
+
+[app.services.x_search_equipment__mutmut_13]
+  - params += [like, like, like]
+  + params = [like, like, like]
+
+[app.services.x_create_booking__mutmut_26]
+  - purpose = _require_text(data, "purpose", 200, min_len=0, required=False)
+  + purpose = _require_text(data, "purpose", 200, min_len=0, required=None)
+
+[app.services.x_cancel_booking__mutmut_17]
+  - raise Forbidden("You can only cancel your own bookings")
+  + raise Forbidden(None)
+
+[app.services.x_report_fault__mutmut_90]
+  - f"{eq['status']}->out_of_service (critical fault)")
+  + None)
+
+[app.services.x_report_fault__mutmut_97]
+  - f"{eq['status']}->out_of_service (critical fault)")
+  + )

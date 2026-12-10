@@ -1,0 +1,71 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/claude/labtrack
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.13.5, anyio-4.15.1, hypothesis-6.170.15, benchmark-5.3.1, cov-7.1.0
+collected 378 items
+
+tests/accessibility/test_a11y.py ................                        [  4%]
+tests/integration/test_api_workflows.py .................                [  8%]
+tests/integration/test_regressions.py ...........................        [ 15%]
+tests/integration/test_web_and_robustness.py ...............             [ 19%]
+tests/performance/test_reliability.py .......                            [ 21%]
+tests/security/test_security.py ........................................ [ 32%]
+...........................                                              [ 39%]
+tests/unit/test_auth_and_properties.py ................................. [ 48%]
+................                                                         [ 52%]
+tests/unit/test_booking_rules.py ....................................... [ 62%]
+...                                                                      [ 63%]
+tests/unit/test_equipment_validation.py .............................    [ 71%]
+tests/unit/test_mutation_gaps.py ....................................... [ 81%]
+.........                                                                [ 83%]
+tests/unit/test_status_faults_maintenance.py ........................... [ 91%]
+..................................                                       [100%]
+
+=============================== warnings summary ===============================
+tests/performance/test_reliability.py::test_complete_maintenance_when_equipment_went_out_of_service
+  /usr/local/lib/python3.13/ast.py:279: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fac2d5d65c0>
+    yield field, getattr(node, field)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/performance/test_reliability.py::test_complete_maintenance_when_equipment_went_out_of_service
+  /usr/local/lib/python3.13/ast.py:279: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fac2d5d71f0>
+    yield field, getattr(node, field)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/performance/test_reliability.py::test_complete_maintenance_when_equipment_went_out_of_service
+  /usr/local/lib/python3.13/ast.py:279: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fac2d5d7e20>
+    yield field, getattr(node, field)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/claude/labtrack/evidence/run3_after_fix/junit.xml --
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                   Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------
+app/__init__.py           59      5      6      1    91%   43->45, 85-89
+app/api.py               127      2     12      0    99%   113-114
+app/auth.py               61      1     20      2    96%   45, 77->exit
+app/clock.py               5      0      0      0   100%
+app/db.py                 19      0      4      0   100%
+app/observability.py      55      6     12      1    87%   52, 69-78
+app/services.py          363      4    134      3    99%   82-83, 179, 196
+app/web.py               138     26     14      1    82%   53, 60-61, 78-80, 130, 139-144, 150-156, 168-173
+------------------------------------------------------------------
+TOTAL                    827     44    202      8    95%
+Coverage HTML written to dir evidence/run3_after_fix/coverage_html
+Coverage JSON written to file evidence/run3_after_fix/coverage.json
+============================= slowest 5 durations ==============================
+0.69s call     tests/accessibility/test_a11y.py::test_axe_wcag_aa[staff1:/]
+0.67s call     tests/accessibility/test_a11y.py::test_axe_wcag_aa[staff1:/equipment/1]
+0.65s call     tests/accessibility/test_a11y.py::test_axe_wcag_aa[admin:/equipment/new]
+0.64s call     tests/accessibility/test_a11y.py::test_axe_wcag_aa[admin:/]
+0.64s call     tests/accessibility/test_a11y.py::test_axe_wcag_aa[staff1:/faults]
+======================= 378 passed, 3 warnings in 21.54s =======================

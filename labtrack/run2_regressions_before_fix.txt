@@ -1,0 +1,530 @@
+FFF......FFFFFFF.FFFFFFFFF....FFF.                                       [100%]
+=================================== FAILURES ===================================
+______________ test_def01_fault_status_non_string_is_400[status0] ______________
+
+no_raise = <Flask 'app'>
+as_role = <function as_role.<locals>.get at 0x7f9bee084fe0>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+status = []
+
+    @pytest.mark.parametrize("status", [[], {}, ["resolved"], 5, None, True])
+    def test_def01_fault_status_non_string_is_400(no_raise, as_role, admin_eq, status):
+        f = as_role("staff1").post(f"/api/equipment/{admin_eq['id']}/faults",
+                                   json={"description": "Broken handle here", "severity": "low"}).json
+        r = as_role("tech1").post(f"/api/faults/{f['id']}/status", json={"status": status})
+>       assert r.status_code == 400 and r.json["field"] == "status"
+E       assert (500 == 400)
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+
+tests/integration/test_regressions.py:29: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794592702.661, "level": "INFO", "event": "request", "request_id": "b71bcfaaee2f", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.81, "user": null}
+{"ts": 1794592702.666, "level": "INFO", "event": "request", "request_id": "7fd6733cc6cd", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.94, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592702.667, "level": "INFO", "event": "request", "request_id": "e127aa7eef23", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.53, "user": null}
+{"ts": 1794592702.671, "level": "INFO", "event": "request", "request_id": "075f640d615b", "method": "POST", "path": "/api/equipment/1/faults", "status": 201, "ms": 2.35, "user": "staff1"}
+{"ts": 1794592702.672, "level": "INFO", "event": "request", "request_id": "26f777453229", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.5, "user": null}
+{"ts": 1794592702.673, "level": "ERROR", "event": "Exception on /api/faults/1/status [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 89, in wrapper\n    return fn(*a, **kw)\n  File \"/home/claude/labtrack/app/api.py\", line 137, in fault_status\n    return jsonify(s.update_fault_status(get_db(), fid, body().get(\"status\"), g.user, now()))\n                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/services.py\", line 378, in update_fault_status\n    if new_status not in FAULT_TRANSITIONS:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unhashable type: 'list'"}
+{"ts": 1794592702.674, "level": "INFO", "event": "request", "request_id": "0b449b287841", "method": "POST", "path": "/api/faults/1/status", "status": 500, "ms": 1.63, "user": "tech1"}
+______________ test_def01_fault_status_non_string_is_400[status1] ______________
+
+no_raise = <Flask 'app'>
+as_role = <function as_role.<locals>.get at 0x7f9bedf18a40>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+status = {}
+
+    @pytest.mark.parametrize("status", [[], {}, ["resolved"], 5, None, True])
+    def test_def01_fault_status_non_string_is_400(no_raise, as_role, admin_eq, status):
+        f = as_role("staff1").post(f"/api/equipment/{admin_eq['id']}/faults",
+                                   json={"description": "Broken handle here", "severity": "low"}).json
+        r = as_role("tech1").post(f"/api/faults/{f['id']}/status", json={"status": status})
+>       assert r.status_code == 400 and r.json["field"] == "status"
+E       assert (500 == 400)
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+
+tests/integration/test_regressions.py:29: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794592702.716, "level": "INFO", "event": "request", "request_id": "e23449e28ca5", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.59, "user": null}
+{"ts": 1794592702.719, "level": "INFO", "event": "request", "request_id": "c36e6cafd755", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.41, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592702.721, "level": "INFO", "event": "request", "request_id": "b1158e3af540", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.86, "user": null}
+{"ts": 1794592702.724, "level": "INFO", "event": "request", "request_id": "ab2a4e18aad1", "method": "POST", "path": "/api/equipment/1/faults", "status": 201, "ms": 2.45, "user": "staff1"}
+{"ts": 1794592702.725, "level": "INFO", "event": "request", "request_id": "b973c98b4728", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.5, "user": null}
+{"ts": 1794592702.726, "level": "ERROR", "event": "Exception on /api/faults/1/status [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 89, in wrapper\n    return fn(*a, **kw)\n  File \"/home/claude/labtrack/app/api.py\", line 137, in fault_status\n    return jsonify(s.update_fault_status(get_db(), fid, body().get(\"status\"), g.user, now()))\n                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/services.py\", line 378, in update_fault_status\n    if new_status not in FAULT_TRANSITIONS:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unhashable type: 'dict'"}
+{"ts": 1794592702.727, "level": "INFO", "event": "request", "request_id": "a978d390ba93", "method": "POST", "path": "/api/faults/1/status", "status": 500, "ms": 1.15, "user": "tech1"}
+______________ test_def01_fault_status_non_string_is_400[status2] ______________
+
+no_raise = <Flask 'app'>
+as_role = <function as_role.<locals>.get at 0x7f9bedf6c400>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+status = ['resolved']
+
+    @pytest.mark.parametrize("status", [[], {}, ["resolved"], 5, None, True])
+    def test_def01_fault_status_non_string_is_400(no_raise, as_role, admin_eq, status):
+        f = as_role("staff1").post(f"/api/equipment/{admin_eq['id']}/faults",
+                                   json={"description": "Broken handle here", "severity": "low"}).json
+        r = as_role("tech1").post(f"/api/faults/{f['id']}/status", json={"status": status})
+>       assert r.status_code == 400 and r.json["field"] == "status"
+E       assert (500 == 400)
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+
+tests/integration/test_regressions.py:29: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794592702.759, "level": "INFO", "event": "request", "request_id": "9ab73cbdc650", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.57, "user": null}
+{"ts": 1794592702.763, "level": "INFO", "event": "request", "request_id": "833fbbdca132", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.68, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592702.764, "level": "INFO", "event": "request", "request_id": "95262960ddda", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.53, "user": null}
+{"ts": 1794592702.768, "level": "INFO", "event": "request", "request_id": "8542e6d5adf5", "method": "POST", "path": "/api/equipment/1/faults", "status": 201, "ms": 2.78, "user": "staff1"}
+{"ts": 1794592702.769, "level": "INFO", "event": "request", "request_id": "78d3a1544936", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.5, "user": null}
+{"ts": 1794592702.77, "level": "ERROR", "event": "Exception on /api/faults/1/status [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 89, in wrapper\n    return fn(*a, **kw)\n  File \"/home/claude/labtrack/app/api.py\", line 137, in fault_status\n    return jsonify(s.update_fault_status(get_db(), fid, body().get(\"status\"), g.user, now()))\n                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/services.py\", line 378, in update_fault_status\n    if new_status not in FAULT_TRANSITIONS:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unhashable type: 'list'"}
+{"ts": 1794592702.771, "level": "INFO", "event": "request", "request_id": "817b098209b1", "method": "POST", "path": "/api/faults/1/status", "status": 500, "ms": 1.15, "user": "tech1"}
+____________ test_def02_login_non_string_credentials_is_400[body0] _____________
+
+no_raise = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+body = {'username': []}
+
+    @pytest.mark.parametrize("body", [{"username": []}, {"username": {}, "password": "x"},
+                                      {"username": "admin", "password": ["Admin#2026"]}, {"username": 1, "password": 2}])
+    def test_def02_login_non_string_credentials_is_400(no_raise, client, body):
+>       assert client.post("/api/login", json=body).status_code == 400
+E       AssertionError: assert 500 == 400
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E        +    where <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]> = post('/api/login', json={'username': []})
+E        +      where post = <FlaskClient <Flask 'app'>>.post
+
+tests/integration/test_regressions.py:42: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.034, "level": "ERROR", "event": "Exception on /api/login [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/api.py\", line 35, in login\n    user, outcome = authenticate(get_db(), data.get(\"username\", \"\"), data.get(\"password\", \"\"), now())\n                    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 55, in authenticate\n    row = conn.execute(\"SELECT * FROM users WHERE username = ?\", (username,)).fetchone()\n          ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.ProgrammingError: Error binding parameter 1: type 'list' is not supported"}
+{"ts": 1794592703.035, "level": "INFO", "event": "request", "request_id": "5b43271c9a30", "method": "POST", "path": "/api/login", "status": 500, "ms": 1.18, "user": null}
+____________ test_def02_login_non_string_credentials_is_400[body1] _____________
+
+no_raise = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+body = {'username': {}, 'password': 'x'}
+
+    @pytest.mark.parametrize("body", [{"username": []}, {"username": {}, "password": "x"},
+                                      {"username": "admin", "password": ["Admin#2026"]}, {"username": 1, "password": 2}])
+    def test_def02_login_non_string_credentials_is_400(no_raise, client, body):
+>       assert client.post("/api/login", json=body).status_code == 400
+E       AssertionError: assert 500 == 400
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E        +    where <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]> = post('/api/login', json={'username': {}, 'password': 'x'})
+E        +      where post = <FlaskClient <Flask 'app'>>.post
+
+tests/integration/test_regressions.py:42: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.064, "level": "ERROR", "event": "Exception on /api/login [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/api.py\", line 35, in login\n    user, outcome = authenticate(get_db(), data.get(\"username\", \"\"), data.get(\"password\", \"\"), now())\n                    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 55, in authenticate\n    row = conn.execute(\"SELECT * FROM users WHERE username = ?\", (username,)).fetchone()\n          ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.ProgrammingError: Error binding parameter 1: type 'dict' is not supported"}
+{"ts": 1794592703.065, "level": "INFO", "event": "request", "request_id": "654bcaf74af9", "method": "POST", "path": "/api/login", "status": 500, "ms": 1.19, "user": null}
+____________ test_def02_login_non_string_credentials_is_400[body2] _____________
+
+no_raise = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+body = {'username': 'admin', 'password': ['Admin#2026']}
+
+    @pytest.mark.parametrize("body", [{"username": []}, {"username": {}, "password": "x"},
+                                      {"username": "admin", "password": ["Admin#2026"]}, {"username": 1, "password": 2}])
+    def test_def02_login_non_string_credentials_is_400(no_raise, client, body):
+>       assert client.post("/api/login", json=body).status_code == 400
+E       AssertionError: assert 500 == 400
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E        +    where <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]> = post('/api/login', json={'username': 'admin', 'password': ['Admin#2026']})
+E        +      where post = <FlaskClient <Flask 'app'>>.post
+
+tests/integration/test_regressions.py:42: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.091, "level": "ERROR", "event": "Exception on /api/login [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/api.py\", line 35, in login\n    user, outcome = authenticate(get_db(), data.get(\"username\", \"\"), data.get(\"password\", \"\"), now())\n                    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 62, in authenticate\n    if not check_password_hash(row[\"password_hash\"], password or \"\"):\n           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/site-packages/werkzeug/security.py\", line 146, in check_password_hash\n    return hmac.compare_digest(_hash_internal(method, salt, password)[0], hashval)\n                               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/site-packages/werkzeug/security.py\", line 39, in _hash_internal\n    password_bytes = password.encode()\n                     ^^^^^^^^^^^^^^^\nAttributeError: 'list' object has no attribute 'encode'"}
+{"ts": 1794592703.092, "level": "INFO", "event": "request", "request_id": "24cc01d503a3", "method": "POST", "path": "/api/login", "status": 500, "ms": 1.7, "user": null}
+____________ test_def02_login_non_string_credentials_is_400[body3] _____________
+
+no_raise = <Flask 'app'>, client = <FlaskClient <Flask 'app'>>
+body = {'username': 1, 'password': 2}
+
+    @pytest.mark.parametrize("body", [{"username": []}, {"username": {}, "password": "x"},
+                                      {"username": "admin", "password": ["Admin#2026"]}, {"username": 1, "password": 2}])
+    def test_def02_login_non_string_credentials_is_400(no_raise, client, body):
+>       assert client.post("/api/login", json=body).status_code == 400
+E       AssertionError: assert 500 == 400
+E        +  where 500 = <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]>.status_code
+E        +    where <WrapperTestResponse streamed [500 INTERNAL SERVER ERROR]> = post('/api/login', json={'username': 1, 'password': 2})
+E        +      where post = <FlaskClient <Flask 'app'>>.post
+
+tests/integration/test_regressions.py:42: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.122, "level": "ERROR", "event": "Exception on /api/login [POST]", "exc": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/usr/local/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/api.py\", line 35, in login\n    user, outcome = authenticate(get_db(), data.get(\"username\", \"\"), data.get(\"password\", \"\"), now())\n                    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/labtrack/app/auth.py\", line 58, in authenticate\n    check_password_hash(generate_password_hash(\"x\", method=HASH_METHOD), password or \"\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/site-packages/werkzeug/security.py\", line 146, in check_password_hash\n    return hmac.compare_digest(_hash_internal(method, salt, password)[0], hashval)\n                               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/site-packages/werkzeug/security.py\", line 39, in _hash_internal\n    password_bytes = password.encode()\n                     ^^^^^^^^^^^^^^^\nAttributeError: 'int' object has no attribute 'encode'"}
+{"ts": 1794592703.124, "level": "INFO", "event": "request", "request_id": "26497dd3d2e2", "method": "POST", "path": "/api/login", "status": 500, "ms": 1.9, "user": null}
+________ test_def05_completing_maintenance_respects_open_critical_fault ________
+
+as_role = <function as_role.<locals>.get at 0x7f9bede740e0>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+
+    def test_def05_completing_maintenance_respects_open_critical_fault(as_role, admin_eq):
+        admin, tech = as_role("admin"), as_role("tech1")
+        tech_id = tech.get("/api/me").json["user"]["id"]
+        m = admin.post(f"/api/equipment/{admin_eq['id']}/maintenance",
+                       json={"task": "Service", "scheduled_date": "2026-11-16", "technician_id": tech_id}).json
+        tech.post(f"/api/maintenance/{m['id']}/start")
+        f = as_role("staff1").post(f"/api/equipment/{admin_eq['id']}/faults",
+                                   json={"description": "Casing cracked badly", "severity": "critical"}).json
+        r = tech.post(f"/api/maintenance/{m['id']}/complete")
+>       assert r.status_code == 200 and r.json["status"] == "completed"
+E       assert (409 == 200)
+E        +  where 409 = <WrapperTestResponse streamed [409 CONFLICT]>.status_code
+
+tests/integration/test_regressions.py:56: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794592703.161, "level": "INFO", "event": "request", "request_id": "5ce171bb81c1", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.75, "user": null}
+{"ts": 1794592703.165, "level": "INFO", "event": "request", "request_id": "87fa90a50b24", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 3.06, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.166, "level": "INFO", "event": "request", "request_id": "4c4083fdc974", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.55, "user": null}
+{"ts": 1794592703.167, "level": "INFO", "event": "request", "request_id": "1d863114096d", "method": "GET", "path": "/api/me", "status": 200, "ms": 0.23, "user": "tech1"}
+{"ts": 1794592703.171, "level": "INFO", "event": "request", "request_id": "14b069d1d63f", "method": "POST", "path": "/api/equipment/1/maintenance", "status": 201, "ms": 3.63, "user": "admin"}
+{"ts": 1794592703.177, "level": "INFO", "event": "request", "request_id": "fee3dafe60ac", "method": "POST", "path": "/api/maintenance/1/start", "status": 200, "ms": 4.34, "user": "tech1"}
+{"ts": 1794592703.178, "level": "INFO", "event": "request", "request_id": "49941ad5b8ad", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.48, "user": null}
+{"ts": 1794592703.183, "level": "INFO", "event": "request", "request_id": "586db4299a92", "method": "POST", "path": "/api/equipment/1/faults", "status": 201, "ms": 4.71, "user": "staff1"}
+{"ts": 1794592703.185, "level": "INFO", "event": "request", "request_id": "4637fb7aa9e8", "method": "POST", "path": "/api/maintenance/1/complete", "status": 409, "ms": 1.62, "user": "tech1"}
+____________________ test_def06_bookings_list_is_paginated _____________________
+
+as_role = <function as_role.<locals>.get at 0x7f9beddfd440>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+
+    def test_def06_bookings_list_is_paginated(as_role, admin_eq):
+        admin = as_role("admin")
+        for h in range(8, 20):
+            admin.post(f"/api/equipment/{admin_eq['id']}/bookings",
+                       json={"start_time": f"{TOMORROW}T{h:02d}:00", "end_time": f"{TOMORROW}T{h:02d}:30"})
+        r = admin.get("/api/bookings?limit=5&offset=10")
+>       assert r.status_code == 200 and len(r.json) == 2 and r.headers["X-Total-Count"] == "12"
+E       AssertionError: assert (200 == 200 and 12 == 2)
+E        +  where 200 = <WrapperTestResponse 2825 bytes [200 OK]>.status_code
+E        +  and   12 = len([{'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'end_time': '2026-11-17T08:30', 'equipment_id': 1, ...}, ...asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'end_time': '2026-11-17T13:30', 'equipment_id': 1, ...}, ...])
+E        +    where [{'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'end_time': '2026-11-17T08:30', 'equipment_id': 1, ...}, ...asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'end_time': '2026-11-17T13:30', 'equipment_id': 1, ...}, ...] = <WrapperTestResponse 2825 bytes [200 OK]>.json
+
+tests/integration/test_regressions.py:74: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794592703.229, "level": "INFO", "event": "request", "request_id": "cb720e884bcb", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.64, "user": null}
+{"ts": 1794592703.233, "level": "INFO", "event": "request", "request_id": "ea0516d69800", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 3.81, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.24, "level": "INFO", "event": "request", "request_id": "1029c30831a0", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 5.3, "user": "admin"}
+{"ts": 1794592703.243, "level": "INFO", "event": "request", "request_id": "7f2c3256205e", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 2.03, "user": "admin"}
+{"ts": 1794592703.245, "level": "INFO", "event": "request", "request_id": "4d1a6fd5bdda", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 1.93, "user": "admin"}
+{"ts": 1794592703.248, "level": "INFO", "event": "request", "request_id": "b007ee07cf35", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 1.99, "user": "admin"}
+{"ts": 1794592703.251, "level": "INFO", "event": "request", "request_id": "a26f2d877321", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 1.95, "user": "admin"}
+{"ts": 1794592703.254, "level": "INFO", "event": "request", "request_id": "18a858c4adae", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 2.03, "user": "admin"}
+{"ts": 1794592703.257, "level": "INFO", "event": "request", "request_id": "2f33de105cf2", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 2.06, "user": "admin"}
+{"ts": 1794592703.26, "level": "INFO", "event": "request", "request_id": "10a376fe7bfb", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 2.53, "user": "admin"}
+{"ts": 1794592703.263, "level": "INFO", "event": "request", "request_id": "68b2df068de8", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 2.0, "user": "admin"}
+{"ts": 1794592703.265, "level": "INFO", "event": "request", "request_id": "c9d650f5e47f", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 1.99, "user": "admin"}
+{"ts": 1794592703.268, "level": "INFO", "event": "request", "request_id": "4196a001b658", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 1.96, "user": "admin"}
+{"ts": 1794592703.271, "level": "INFO", "event": "request", "request_id": "3715234c6d00", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 2.02, "user": "admin"}
+{"ts": 1794592703.272, "level": "INFO", "event": "request", "request_id": "a9acbce01056", "method": "GET", "path": "/api/bookings", "status": 200, "ms": 0.5, "user": "admin"}
+_____________________ test_def08_browser_404_is_html_page ______________________
+
+app = <Flask 'app'>
+
+    def test_def08_browser_404_is_html_page(app):
+        c, _ = web_login(app, "staff1")
+        r = c.get("/equipment/999", headers={"Accept": "text/html"})
+>       assert r.status_code == 404 and r.mimetype == "text/html"
+E       AssertionError: assert (404 == 404 and 'application/json' == 'text/html'
+E        +  where 404 = <WrapperTestResponse streamed [404 NOT FOUND]>.status_code
+E
+E         - text/html
+E         + application/json)
+
+tests/integration/test_regressions.py:85: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.319, "level": "INFO", "event": "request", "request_id": "95155922d372", "method": "GET", "path": "/login", "status": 200, "ms": 8.0, "user": null}
+{"ts": 1794592703.321, "level": "INFO", "event": "request", "request_id": "67d02cb81872", "method": "POST", "path": "/login", "status": 302, "ms": 0.78, "user": null}
+{"ts": 1794592703.325, "level": "INFO", "event": "request", "request_id": "1ecd67bb3053", "method": "GET", "path": "/", "status": 200, "ms": 3.13, "user": "staff1"}
+{"ts": 1794592703.326, "level": "INFO", "event": "request", "request_id": "c0c3d5ec942c", "method": "GET", "path": "/equipment/999", "status": 404, "ms": 0.29, "user": "staff1"}
+__________________ test_def09_forbidden_page_uses_site_layout __________________
+
+app = <Flask 'app'>
+
+    def test_def09_forbidden_page_uses_site_layout(app):
+        c, _ = web_login(app, "staff1")
+        r = c.get("/maintenance")
+>       assert r.status_code == 403 and b"Skip to main content" in r.data and b"permission" in r.data
+E       AssertionError: assert (403 == 403 and b'Skip to main content' in b'<h1>403 Forbidden</h1><p>You do not have permission to view this page.</p>')
+E        +  where 403 = <WrapperTestResponse 74 bytes [403 FORBIDDEN]>.status_code
+E        +  and   b'<h1>403 Forbidden</h1><p>You do not have permission to view this page.</p>' = <WrapperTestResponse 74 bytes [403 FORBIDDEN]>.data
+
+tests/integration/test_regressions.py:97: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.389, "level": "INFO", "event": "request", "request_id": "102e53a32b83", "method": "GET", "path": "/login", "status": 200, "ms": 4.82, "user": null}
+{"ts": 1794592703.391, "level": "INFO", "event": "request", "request_id": "241ad4f8c264", "method": "POST", "path": "/login", "status": 302, "ms": 0.67, "user": null}
+{"ts": 1794592703.395, "level": "INFO", "event": "request", "request_id": "9eb53adffcf4", "method": "GET", "path": "/", "status": 200, "ms": 3.01, "user": "staff1"}
+{"ts": 1794592703.396, "level": "INFO", "event": "request", "request_id": "cd84493ca875", "method": "GET", "path": "/maintenance", "status": 403, "ms": 0.21, "user": "staff1"}
+______________ test_def10_clock_is_uk_local_time[utc0-expected0] _______________
+
+utc = datetime.datetime(2026, 7, 1, 9, 30, tzinfo=datetime.timezone.utc)
+expected = datetime.datetime(2026, 7, 1, 10, 30)
+
+    @pytest.mark.parametrize("utc,expected", [
+        (datetime(2026, 7, 1, 9, 30, tzinfo=timezone.utc), datetime(2026, 7, 1, 10, 30)),     # BST (UTC+1)
+        (datetime(2026, 11, 16, 9, 30, tzinfo=timezone.utc), datetime(2026, 11, 16, 9, 30)),  # GMT
+        (datetime(2026, 3, 29, 0, 59, tzinfo=timezone.utc), datetime(2026, 3, 29, 0, 59)),    # 1 min before change
+        (datetime(2026, 3, 29, 1, 0, tzinfo=timezone.utc), datetime(2026, 3, 29, 2, 0)),      # clocks go forward
+    ])
+    def test_def10_clock_is_uk_local_time(utc, expected):
+>       from app.clock import uk_now
+E       ModuleNotFoundError: No module named 'app.clock'
+
+tests/integration/test_regressions.py:108: ModuleNotFoundError
+______________ test_def10_clock_is_uk_local_time[utc1-expected1] _______________
+
+utc = datetime.datetime(2026, 11, 16, 9, 30, tzinfo=datetime.timezone.utc)
+expected = datetime.datetime(2026, 11, 16, 9, 30)
+
+    @pytest.mark.parametrize("utc,expected", [
+        (datetime(2026, 7, 1, 9, 30, tzinfo=timezone.utc), datetime(2026, 7, 1, 10, 30)),     # BST (UTC+1)
+        (datetime(2026, 11, 16, 9, 30, tzinfo=timezone.utc), datetime(2026, 11, 16, 9, 30)),  # GMT
+        (datetime(2026, 3, 29, 0, 59, tzinfo=timezone.utc), datetime(2026, 3, 29, 0, 59)),    # 1 min before change
+        (datetime(2026, 3, 29, 1, 0, tzinfo=timezone.utc), datetime(2026, 3, 29, 2, 0)),      # clocks go forward
+    ])
+    def test_def10_clock_is_uk_local_time(utc, expected):
+>       from app.clock import uk_now
+E       ModuleNotFoundError: No module named 'app.clock'
+
+tests/integration/test_regressions.py:108: ModuleNotFoundError
+______________ test_def10_clock_is_uk_local_time[utc2-expected2] _______________
+
+utc = datetime.datetime(2026, 3, 29, 0, 59, tzinfo=datetime.timezone.utc)
+expected = datetime.datetime(2026, 3, 29, 0, 59)
+
+    @pytest.mark.parametrize("utc,expected", [
+        (datetime(2026, 7, 1, 9, 30, tzinfo=timezone.utc), datetime(2026, 7, 1, 10, 30)),     # BST (UTC+1)
+        (datetime(2026, 11, 16, 9, 30, tzinfo=timezone.utc), datetime(2026, 11, 16, 9, 30)),  # GMT
+        (datetime(2026, 3, 29, 0, 59, tzinfo=timezone.utc), datetime(2026, 3, 29, 0, 59)),    # 1 min before change
+        (datetime(2026, 3, 29, 1, 0, tzinfo=timezone.utc), datetime(2026, 3, 29, 2, 0)),      # clocks go forward
+    ])
+    def test_def10_clock_is_uk_local_time(utc, expected):
+>       from app.clock import uk_now
+E       ModuleNotFoundError: No module named 'app.clock'
+
+tests/integration/test_regressions.py:108: ModuleNotFoundError
+______________ test_def10_clock_is_uk_local_time[utc3-expected3] _______________
+
+utc = datetime.datetime(2026, 3, 29, 1, 0, tzinfo=datetime.timezone.utc)
+expected = datetime.datetime(2026, 3, 29, 2, 0)
+
+    @pytest.mark.parametrize("utc,expected", [
+        (datetime(2026, 7, 1, 9, 30, tzinfo=timezone.utc), datetime(2026, 7, 1, 10, 30)),     # BST (UTC+1)
+        (datetime(2026, 11, 16, 9, 30, tzinfo=timezone.utc), datetime(2026, 11, 16, 9, 30)),  # GMT
+        (datetime(2026, 3, 29, 0, 59, tzinfo=timezone.utc), datetime(2026, 3, 29, 0, 59)),    # 1 min before change
+        (datetime(2026, 3, 29, 1, 0, tzinfo=timezone.utc), datetime(2026, 3, 29, 2, 0)),      # clocks go forward
+    ])
+    def test_def10_clock_is_uk_local_time(utc, expected):
+>       from app.clock import uk_now
+E       ModuleNotFoundError: No module named 'app.clock'
+
+tests/integration/test_regressions.py:108: ModuleNotFoundError
+___________________ test_def10_booking_form_states_timezone ____________________
+
+app = <Flask 'app'>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+
+    def test_def10_booking_form_states_timezone(app, admin_eq):
+        c, _ = web_login(app, "staff1")
+>       assert b"UK time" in c.get(f"/equipment/{admin_eq['id']}").data
+E       assert b'UK time' in b'<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-w...></thead><tbody>\n<tr><td colspan="4">No faults reported.</td></tr>\n</tbody></table>\n\n\n\n</main>\n</body>\n</html>'
+E        +  where b'<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-w...></thead><tbody>\n<tr><td colspan="4">No faults reported.</td></tr>\n</tbody></table>\n\n\n\n</main>\n</body>\n</html>' = <WrapperTestResponse 2617 bytes [200 OK]>.data
+E        +    where <WrapperTestResponse 2617 bytes [200 OK]> = get('/equipment/1')
+E        +      where get = <FlaskClient <Flask 'app'>>.get
+
+tests/integration/test_regressions.py:114: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794592703.445, "level": "INFO", "event": "request", "request_id": "7c19d85a2efe", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.59, "user": null}
+{"ts": 1794592703.448, "level": "INFO", "event": "request", "request_id": "ee73e58ebf7c", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.63, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.454, "level": "INFO", "event": "request", "request_id": "1fbb77f3af76", "method": "GET", "path": "/login", "status": 200, "ms": 4.88, "user": null}
+{"ts": 1794592703.456, "level": "INFO", "event": "request", "request_id": "485a2e2069ea", "method": "POST", "path": "/login", "status": 302, "ms": 0.61, "user": null}
+{"ts": 1794592703.46, "level": "INFO", "event": "request", "request_id": "de6773a6dd82", "method": "GET", "path": "/", "status": 200, "ms": 3.08, "user": "staff1"}
+{"ts": 1794592703.467, "level": "INFO", "event": "request", "request_id": "ebbf7e007224", "method": "GET", "path": "/equipment/1", "status": 200, "ms": 7.06, "user": "staff1"}
+__________________ test_def11_detail_page_hides_past_bookings __________________
+
+app = <Flask 'app'>, as_role = <function as_role.<locals>.get at 0x7f9bedf916c0>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+clock = <tests.conftest.Clock object at 0x7f9bedf1a2b0>
+
+    def test_def11_detail_page_hides_past_bookings(app, as_role, admin_eq, clock):
+        as_role("staff1").post(f"/api/equipment/{admin_eq['id']}/bookings",
+                               json={"start_time": f"{TOMORROW}T10:00", "end_time": f"{TOMORROW}T11:00"})
+        c, _ = web_login(app, "admin")
+        assert b"staff1" in c.get(f"/equipment/{admin_eq['id']}").data
+        clock.now = FIXED_NOW + timedelta(days=2)
+>       assert b"staff1" not in c.get(f"/equipment/{admin_eq['id']}").data
+E       assert b'staff1' not in b'<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-w...v9PNCa-PCo">\n  <button type="submit" class="danger">Delete equipment</button>\n</form>\n\n\n</main>\n</body>\n</html>'
+E        +  where b'<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-w...v9PNCa-PCo">\n  <button type="submit" class="danger">Delete equipment</button>\n</form>\n\n\n</main>\n</body>\n</html>' = <WrapperTestResponse 3416 bytes [200 OK]>.data
+E        +    where <WrapperTestResponse 3416 bytes [200 OK]> = get('/equipment/1')
+E        +      where get = <FlaskClient <Flask 'app'>>.get
+
+tests/integration/test_regressions.py:124: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794592703.501, "level": "INFO", "event": "request", "request_id": "571b8786cc60", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.6, "user": null}
+{"ts": 1794592703.504, "level": "INFO", "event": "request", "request_id": "4c110e813f6e", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.35, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.506, "level": "INFO", "event": "request", "request_id": "1a921d650d1f", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.49, "user": null}
+{"ts": 1794592703.508, "level": "INFO", "event": "request", "request_id": "6f4eed8185b7", "method": "POST", "path": "/api/equipment/1/bookings", "status": 201, "ms": 1.73, "user": "staff1"}
+{"ts": 1794592703.514, "level": "INFO", "event": "request", "request_id": "032ba5f86e2f", "method": "GET", "path": "/login", "status": 200, "ms": 5.22, "user": null}
+{"ts": 1794592703.516, "level": "INFO", "event": "request", "request_id": "e9779e2e0042", "method": "POST", "path": "/login", "status": 302, "ms": 0.57, "user": null}
+{"ts": 1794592703.52, "level": "INFO", "event": "request", "request_id": "9503d19f8d7e", "method": "GET", "path": "/", "status": 200, "ms": 3.32, "user": "admin"}
+{"ts": 1794592703.527, "level": "INFO", "event": "request", "request_id": "6d6ee8093f1f", "method": "GET", "path": "/equipment/1", "status": 200, "ms": 7.15, "user": "admin"}
+{"ts": 1794592703.529, "level": "INFO", "event": "request", "request_id": "6cb63ffa1b39", "method": "GET", "path": "/equipment/1", "status": 200, "ms": 0.6, "user": "admin"}
+__________ test_def12_search_treats_wildcards_literally[_-expected0] ___________
+
+as_role = <function as_role.<locals>.get at 0x7f9bede34720>, q = '_'
+expected = ['LAB-0601']
+
+    @pytest.mark.parametrize("q,expected", [("_", ["LAB-0601"]), ("%", ["LAB-0602"]), ("100%", ["LAB-0602"])])
+    def test_def12_search_treats_wildcards_literally(as_role, q, expected):
+        admin = as_role("admin")
+        admin.post("/api/equipment", json={"asset_tag": "LAB-0601", "name": "probe_x", "location": "A"})
+        admin.post("/api/equipment", json={"asset_tag": "LAB-0602", "name": "Dimmer 100%", "location": "A"})
+        admin.post("/api/equipment", json={"asset_tag": "LAB-0603", "name": "Plain", "location": "A"})
+>       assert [e["asset_tag"] for e in admin.get("/api/equipment", query_string={"q": q}).json] == expected
+E       AssertionError: assert ['LAB-0601', ...', 'LAB-0603'] == ['LAB-0601']
+E
+E         Left contains 2 more items, first extra item: 'LAB-0602'
+E         Use -v to get more diff
+
+tests/integration/test_regressions.py:134: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.561, "level": "INFO", "event": "request", "request_id": "11fc19dee322", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.61, "user": null}
+{"ts": 1794592703.565, "level": "INFO", "event": "request", "request_id": "3b7249fe8b38", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.66, "user": "admin"}
+{"ts": 1794592703.568, "level": "INFO", "event": "request", "request_id": "066b63fe7a40", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.78, "user": "admin"}
+{"ts": 1794592703.571, "level": "INFO", "event": "request", "request_id": "b70c43d899bf", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.53, "user": "admin"}
+{"ts": 1794592703.572, "level": "INFO", "event": "request", "request_id": "840206ea4339", "method": "GET", "path": "/api/equipment", "status": 200, "ms": 0.34, "user": "admin"}
+__________ test_def12_search_treats_wildcards_literally[%-expected1] ___________
+
+as_role = <function as_role.<locals>.get at 0x7f9bede751c0>, q = '%'
+expected = ['LAB-0602']
+
+    @pytest.mark.parametrize("q,expected", [("_", ["LAB-0601"]), ("%", ["LAB-0602"]), ("100%", ["LAB-0602"])])
+    def test_def12_search_treats_wildcards_literally(as_role, q, expected):
+        admin = as_role("admin")
+        admin.post("/api/equipment", json={"asset_tag": "LAB-0601", "name": "probe_x", "location": "A"})
+        admin.post("/api/equipment", json={"asset_tag": "LAB-0602", "name": "Dimmer 100%", "location": "A"})
+        admin.post("/api/equipment", json={"asset_tag": "LAB-0603", "name": "Plain", "location": "A"})
+>       assert [e["asset_tag"] for e in admin.get("/api/equipment", query_string={"q": q}).json] == expected
+E       AssertionError: assert ['LAB-0601', ...', 'LAB-0603'] == ['LAB-0602']
+E
+E         At index 0 diff: 'LAB-0601' != 'LAB-0602'
+E         Left contains 2 more items, first extra item: 'LAB-0602'
+E         Use -v to get more diff
+
+tests/integration/test_regressions.py:134: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.605, "level": "INFO", "event": "request", "request_id": "7cc11b0c91df", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.64, "user": null}
+{"ts": 1794592703.609, "level": "INFO", "event": "request", "request_id": "92a1aa6b4eef", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.92, "user": "admin"}
+{"ts": 1794592703.613, "level": "INFO", "event": "request", "request_id": "e81cc15426df", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 3.77, "user": "admin"}
+{"ts": 1794592703.617, "level": "INFO", "event": "request", "request_id": "b7581e444516", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 3.04, "user": "admin"}
+{"ts": 1794592703.618, "level": "INFO", "event": "request", "request_id": "65967eaa3ba0", "method": "GET", "path": "/api/equipment", "status": 200, "ms": 0.34, "user": "admin"}
+_____________________ test_critical_fault_report_is_atomic _____________________
+
+conn = <sqlite3.Connection object at 0x7f9bedea9b70>
+users = {'admin': {'id': 1, 'username': 'admin', 'role': 'admin'}, 'tech1': {'id': 2, 'username': 'tech1', 'role': 'technician... {'id': 3, 'username': 'tech2', 'role': 'technician'}, 'staff1': {'id': 4, 'username': 'staff1', 'role': 'staff'}, ...}
+equipment = {'id': 1, 'asset_tag': 'LAB-0001', 'name': 'Oscilloscope', 'description': '', ...}
+
+    def test_critical_fault_report_is_atomic(conn, users, equipment):
+        """If taking equipment out of service fails, the fault must not be half-recorded."""
+        _fail_on(conn, "equipment", "status", "out_of_service")
+        with pytest.raises(sqlite3.DatabaseError):
+            s.report_fault(conn, equipment["id"], {"description": "Burning smell from unit", "severity": "critical"},
+                           users["staff1"], FIXED_NOW)
+        faults = conn.execute("SELECT COUNT(*) FROM faults").fetchone()[0]
+        status = s.get_equipment(conn, equipment["id"])["status"]
+>       assert (faults, status) == (0, "available"), "fault stored but equipment still bookable (inconsistent)"
+E       AssertionError: fault stored but equipment still bookable (inconsistent)
+E       assert (1, 'available') == (0, 'available')
+E
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/performance/test_reliability.py:72: AssertionError
+_____________________ test_complete_maintenance_is_atomic ______________________
+
+conn = <sqlite3.Connection object at 0x7f9bedea87c0>
+users = {'admin': {'id': 1, 'username': 'admin', 'role': 'admin'}, 'tech1': {'id': 2, 'username': 'tech1', 'role': 'technician... {'id': 3, 'username': 'tech2', 'role': 'technician'}, 'staff1': {'id': 4, 'username': 'staff1', 'role': 'staff'}, ...}
+equipment = {'id': 1, 'asset_tag': 'LAB-0001', 'name': 'Oscilloscope', 'description': '', ...}
+
+    def test_complete_maintenance_is_atomic(conn, users, equipment):
+        m = s.schedule_maintenance(conn, equipment["id"], {"task": "Service", "scheduled_date": "2026-11-16",
+                                                           "technician_id": users["tech1"]["id"]},
+                                   users["admin"], FIXED_NOW)
+        s.start_maintenance(conn, m["id"], users["tech1"], FIXED_NOW)
+        _fail_on(conn, "equipment", "status", "available")
+        with pytest.raises(sqlite3.DatabaseError):
+            s.complete_maintenance(conn, m["id"], users["tech1"], FIXED_NOW)
+>       assert s.get_maintenance(conn, m["id"])["status"] == "in_progress"
+E       AssertionError: assert 'completed' == 'in_progress'
+E
+E         - in_progress
+E         + completed
+
+tests/performance/test_reliability.py:83: AssertionError
+_________ test_complete_maintenance_when_equipment_went_out_of_service _________
+
+app = <Flask 'app'>, as_role = <function as_role.<locals>.get at 0x7f9bede75f80>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+
+    def test_complete_maintenance_when_equipment_went_out_of_service(app, as_role, admin_eq):
+        """Exploratory scenario turned into a test: a critical fault is reported
+        while maintenance is in progress, then the technician completes the task."""
+        admin, tech = as_role("admin"), as_role("tech1")
+        tech_id = tech.get("/api/me").json["user"]["id"]
+        m = admin.post(f"/api/equipment/{admin_eq['id']}/maintenance",
+                       json={"task": "Service", "scheduled_date": "2026-11-16", "technician_id": tech_id}).json
+        tech.post(f"/api/maintenance/{m['id']}/start")
+        as_role("staff1").post(f"/api/equipment/{admin_eq['id']}/faults",
+                               json={"description": "Casing cracked badly", "severity": "critical"})
+        r = tech.post(f"/api/maintenance/{m['id']}/complete")
+        record = [x for x in admin.get("/api/maintenance").json if x["id"] == m["id"]][0]
+        eq = admin.get(f"/api/equipment/{admin_eq['id']}").json
+        # Whatever the outcome, response and stored state must agree.
+        if r.status_code == 200:
+            assert record["status"] == "completed"
+        else:
+>           assert record["status"] == "in_progress", f"API said {r.status_code} but record is {record['status']}"
+E           AssertionError: API said 409 but record is completed
+E           assert 'completed' == 'in_progress'
+E
+E             - in_progress
+E             + completed
+
+tests/performance/test_reliability.py:103: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794592703.911, "level": "INFO", "event": "request", "request_id": "ca98b8c0070f", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.71, "user": null}
+{"ts": 1794592703.915, "level": "INFO", "event": "request", "request_id": "daf1644dad63", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 2.74, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794592703.917, "level": "INFO", "event": "request", "request_id": "af6f46227aab", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.6, "user": null}
+{"ts": 1794592703.918, "level": "INFO", "event": "request", "request_id": "99fbd85efef4", "method": "GET", "path": "/api/me", "status": 200, "ms": 0.28, "user": "tech1"}
+{"ts": 1794592703.921, "level": "INFO", "event": "request", "request_id": "c6c535cbe280", "method": "POST", "path": "/api/equipment/1/maintenance", "status": 201, "ms": 2.42, "user": "admin"}
+{"ts": 1794592703.925, "level": "INFO", "event": "request", "request_id": "d620600e3110", "method": "POST", "path": "/api/maintenance/1/start", "status": 200, "ms": 3.23, "user": "tech1"}
+{"ts": 1794592703.926, "level": "INFO", "event": "request", "request_id": "3c3919fa3a81", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.59, "user": null}
+{"ts": 1794592703.931, "level": "INFO", "event": "request", "request_id": "8d37488281b7", "method": "POST", "path": "/api/equipment/1/faults", "status": 201, "ms": 4.02, "user": "staff1"}
+{"ts": 1794592703.933, "level": "INFO", "event": "request", "request_id": "973c9a1313fb", "method": "POST", "path": "/api/maintenance/1/complete", "status": 409, "ms": 1.39, "user": "tech1"}
+{"ts": 1794592703.934, "level": "INFO", "event": "request", "request_id": "d7b867de4c4e", "method": "GET", "path": "/api/maintenance", "status": 200, "ms": 0.41, "user": "admin"}
+{"ts": 1794592703.935, "level": "INFO", "event": "request", "request_id": "a6aaace3200d", "method": "GET", "path": "/api/equipment/1", "status": 200, "ms": 0.35, "user": "admin"}
+=========================== short test summary info ============================
+FAILED tests/integration/test_regressions.py::test_def01_fault_status_non_string_is_400[status0]
+FAILED tests/integration/test_regressions.py::test_def01_fault_status_non_string_is_400[status1]
+FAILED tests/integration/test_regressions.py::test_def01_fault_status_non_string_is_400[status2]
+FAILED tests/integration/test_regressions.py::test_def02_login_non_string_credentials_is_400[body0]
+FAILED tests/integration/test_regressions.py::test_def02_login_non_string_credentials_is_400[body1]
+FAILED tests/integration/test_regressions.py::test_def02_login_non_string_credentials_is_400[body2]
+FAILED tests/integration/test_regressions.py::test_def02_login_non_string_credentials_is_400[body3]
+FAILED tests/integration/test_regressions.py::test_def05_completing_maintenance_respects_open_critical_fault
+FAILED tests/integration/test_regressions.py::test_def06_bookings_list_is_paginated
+FAILED tests/integration/test_regressions.py::test_def08_browser_404_is_html_page
+FAILED tests/integration/test_regressions.py::test_def09_forbidden_page_uses_site_layout
+FAILED tests/integration/test_regressions.py::test_def10_clock_is_uk_local_time[utc0-expected0]
+FAILED tests/integration/test_regressions.py::test_def10_clock_is_uk_local_time[utc1-expected1]
+FAILED tests/integration/test_regressions.py::test_def10_clock_is_uk_local_time[utc2-expected2]
+FAILED tests/integration/test_regressions.py::test_def10_clock_is_uk_local_time[utc3-expected3]
+FAILED tests/integration/test_regressions.py::test_def10_booking_form_states_timezone
+FAILED tests/integration/test_regressions.py::test_def11_detail_page_hides_past_bookings
+FAILED tests/integration/test_regressions.py::test_def12_search_treats_wildcards_literally[_-expected0]
+FAILED tests/integration/test_regressions.py::test_def12_search_treats_wildcards_literally[%-expected1]
+FAILED tests/performance/test_reliability.py::test_critical_fault_report_is_atomic
+FAILED tests/performance/test_reliability.py::test_complete_maintenance_is_atomic
+FAILED tests/performance/test_reliability.py::test_complete_maintenance_when_equipment_went_out_of_service
+22 failed, 12 passed in 1.69s

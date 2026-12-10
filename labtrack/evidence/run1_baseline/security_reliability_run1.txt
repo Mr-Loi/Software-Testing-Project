@@ -1,0 +1,94 @@
+......................................................................FF [ 97%]
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_____________________ test_critical_fault_report_is_atomic _____________________
+
+conn = <sqlite3.Connection object at 0x7f664159f2e0>
+users = {'admin': {'id': 1, 'username': 'admin', 'role': 'admin'}, 'tech1': {'id': 2, 'username': 'tech1', 'role': 'technician... {'id': 3, 'username': 'tech2', 'role': 'technician'}, 'staff1': {'id': 4, 'username': 'staff1', 'role': 'staff'}, ...}
+equipment = {'id': 1, 'asset_tag': 'LAB-0001', 'name': 'Oscilloscope', 'description': '', ...}
+
+    def test_critical_fault_report_is_atomic(conn, users, equipment):
+        """If taking equipment out of service fails, the fault must not be half-recorded."""
+        _fail_on(conn, "equipment", "status", "out_of_service")
+        with pytest.raises(sqlite3.DatabaseError):
+            s.report_fault(conn, equipment["id"], {"description": "Burning smell from unit", "severity": "critical"},
+                           users["staff1"], FIXED_NOW)
+        faults = conn.execute("SELECT COUNT(*) FROM faults").fetchone()[0]
+        status = s.get_equipment(conn, equipment["id"])["status"]
+>       assert (faults, status) == (0, "available"), "fault stored but equipment still bookable (inconsistent)"
+E       AssertionError: fault stored but equipment still bookable (inconsistent)
+E       assert (1, 'available') == (0, 'available')
+E
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/performance/test_reliability.py:72: AssertionError
+_____________________ test_complete_maintenance_is_atomic ______________________
+
+conn = <sqlite3.Connection object at 0x7f664159f790>
+users = {'admin': {'id': 1, 'username': 'admin', 'role': 'admin'}, 'tech1': {'id': 2, 'username': 'tech1', 'role': 'technician... {'id': 3, 'username': 'tech2', 'role': 'technician'}, 'staff1': {'id': 4, 'username': 'staff1', 'role': 'staff'}, ...}
+equipment = {'id': 1, 'asset_tag': 'LAB-0001', 'name': 'Oscilloscope', 'description': '', ...}
+
+    def test_complete_maintenance_is_atomic(conn, users, equipment):
+        m = s.schedule_maintenance(conn, equipment["id"], {"task": "Service", "scheduled_date": "2026-11-16",
+                                                           "technician_id": users["tech1"]["id"]},
+                                   users["admin"], FIXED_NOW)
+        s.start_maintenance(conn, m["id"], users["tech1"], FIXED_NOW)
+        _fail_on(conn, "equipment", "status", "available")
+        with pytest.raises(sqlite3.DatabaseError):
+            s.complete_maintenance(conn, m["id"], users["tech1"], FIXED_NOW)
+>       assert s.get_maintenance(conn, m["id"])["status"] == "in_progress"
+E       AssertionError: assert 'completed' == 'in_progress'
+E
+E         - in_progress
+E         + completed
+
+tests/performance/test_reliability.py:83: AssertionError
+_________ test_complete_maintenance_when_equipment_went_out_of_service _________
+
+app = <Flask 'app'>, as_role = <function as_role.<locals>.get at 0x7f664134ba60>
+admin_eq = {'asset_tag': 'LAB-0100', 'created_at': '2026-11-16T09:00', 'description': 'Micro', 'id': 1, ...}
+
+    def test_complete_maintenance_when_equipment_went_out_of_service(app, as_role, admin_eq):
+        """Exploratory scenario turned into a test: a critical fault is reported
+        while maintenance is in progress, then the technician completes the task."""
+        admin, tech = as_role("admin"), as_role("tech1")
+        tech_id = tech.get("/api/me").json["user"]["id"]
+        m = admin.post(f"/api/equipment/{admin_eq['id']}/maintenance",
+                       json={"task": "Service", "scheduled_date": "2026-11-16", "technician_id": tech_id}).json
+        tech.post(f"/api/maintenance/{m['id']}/start")
+        as_role("staff1").post(f"/api/equipment/{admin_eq['id']}/faults",
+                               json={"description": "Casing cracked badly", "severity": "critical"})
+        r = tech.post(f"/api/maintenance/{m['id']}/complete")
+        record = [x for x in admin.get("/api/maintenance").json if x["id"] == m["id"]][0]
+        eq = admin.get(f"/api/equipment/{admin_eq['id']}").json
+        # Whatever the outcome, response and stored state must agree.
+        if r.status_code == 200:
+            assert record["status"] == "completed"
+        else:
+>           assert record["status"] == "in_progress", f"API said {r.status_code} but record is {record['status']}"
+E           AssertionError: API said 409 but record is completed
+E           assert 'completed' == 'in_progress'
+E
+E             - in_progress
+E             + completed
+
+tests/performance/test_reliability.py:103: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"ts": 1794591583.068, "level": "INFO", "event": "request", "request_id": "501e5e708ed3", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.67, "user": null}
+{"ts": 1794591583.072, "level": "INFO", "event": "request", "request_id": "0265939aecfa", "method": "POST", "path": "/api/equipment", "status": 201, "ms": 3.12, "user": "admin"}
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794591583.074, "level": "INFO", "event": "request", "request_id": "09fac977f258", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.55, "user": null}
+{"ts": 1794591583.075, "level": "INFO", "event": "request", "request_id": "c6aa8c8c2add", "method": "GET", "path": "/api/me", "status": 200, "ms": 0.28, "user": "tech1"}
+{"ts": 1794591583.078, "level": "INFO", "event": "request", "request_id": "1104d02f9b98", "method": "POST", "path": "/api/equipment/1/maintenance", "status": 201, "ms": 2.94, "user": "admin"}
+{"ts": 1794591583.083, "level": "INFO", "event": "request", "request_id": "03dc7c888c67", "method": "POST", "path": "/api/maintenance/1/start", "status": 200, "ms": 3.61, "user": "tech1"}
+{"ts": 1794591583.084, "level": "INFO", "event": "request", "request_id": "ee2867da880f", "method": "POST", "path": "/api/login", "status": 200, "ms": 0.48, "user": null}
+{"ts": 1794591583.088, "level": "INFO", "event": "request", "request_id": "f2e8e66e4d56", "method": "POST", "path": "/api/equipment/1/faults", "status": 201, "ms": 4.13, "user": "staff1"}
+{"ts": 1794591583.091, "level": "INFO", "event": "request", "request_id": "5d13dca7dd6a", "method": "POST", "path": "/api/maintenance/1/complete", "status": 409, "ms": 1.56, "user": "tech1"}
+{"ts": 1794591583.092, "level": "INFO", "event": "request", "request_id": "afc83bc9e5ce", "method": "GET", "path": "/api/maintenance", "status": 200, "ms": 0.34, "user": "admin"}
+{"ts": 1794591583.092, "level": "INFO", "event": "request", "request_id": "9306029dda7a", "method": "GET", "path": "/api/equipment/1", "status": 200, "ms": 0.23, "user": "admin"}
+=========================== short test summary info ============================
+FAILED tests/performance/test_reliability.py::test_critical_fault_report_is_atomic
+FAILED tests/performance/test_reliability.py::test_complete_maintenance_is_atomic
+FAILED tests/performance/test_reliability.py::test_complete_maintenance_when_equipment_went_out_of_service
+3 failed, 71 passed in 3.12s

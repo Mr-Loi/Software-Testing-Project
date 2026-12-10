@@ -1,0 +1,21 @@
+n_equipment,n_bookings,endpoint,p50,p95,max,within_budget
+100,400,GET /api/equipment?q=Device 1,0.66,0.72,1.0,True
+100,400,GET /api/equipment/<id>,0.54,0.6,0.76,True
+100,400,"GET /api/bookings (admin, all)",1.92,2.03,2.41,True
+100,400,GET /api/reports/summary,0.71,0.79,1.47,True
+100,400,POST /api/equipment/<id>/bookings,2.54,3.45,5.37,True
+1000,4000,GET /api/equipment?q=Device 1,1.52,1.66,2.02,True
+1000,4000,GET /api/equipment/<id>,0.87,1.01,1.03,True
+1000,4000,"GET /api/bookings (admin, all)",18.57,24.49,25.02,True
+1000,4000,GET /api/reports/summary,1.01,1.05,1.25,True
+1000,4000,POST /api/equipment/<id>/bookings,2.5,3.59,5.83,True
+5000,20000,GET /api/equipment?q=Device 1,4.23,8.03,10.24,True
+5000,20000,GET /api/equipment/<id>,0.63,0.74,0.79,True
+5000,20000,"GET /api/bookings (admin, all)",104.98,126.83,134.52,True
+5000,20000,GET /api/reports/summary,2.8,3.26,3.67,True
+5000,20000,POST /api/equipment/<id>/bookings,2.54,3.09,3.54,True
+20000,80000,GET /api/equipment?q=Device 1,33.21,42.16,48.66,True
+20000,80000,GET /api/equipment/<id>,0.68,0.77,1.08,True
+20000,80000,"GET /api/bookings (admin, all)",451.87,523.1,561.03,False
+20000,80000,GET /api/reports/summary,7.18,8.39,18.9,True
+20000,80000,POST /api/equipment/<id>/bookings,1.91,3.02,3.26,True

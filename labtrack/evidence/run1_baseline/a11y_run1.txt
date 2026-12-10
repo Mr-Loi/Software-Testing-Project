@@ -1,0 +1,52 @@
+..............F                                                          [100%]
+=================================== FAILURES ===================================
+________________ test_reflow_at_320px_has_no_horizontal_scroll _________________
+
+browser = <Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome> version=153.0.8010.12>
+server = 'http://127.0.0.1:36767'
+
+    def test_reflow_at_320px_has_no_horizontal_scroll(browser, server):
+        """WCAG 1.4.10 Reflow: content usable at 320 CSS px without 2-D scrolling."""
+        page = logged_in_page(browser, server, "admin", viewport={"width": 320, "height": 640})
+        results = {}
+        for path in ["/", "/equipment", "/equipment/1", "/maintenance"]:
+            page.goto(server + path)
+            results[path] = page.evaluate("document.documentElement.scrollWidth")
+        OUT.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(OUT / "reflow_320_maintenance.png"), full_page=True)
+        too_wide = {p: w for p, w in results.items() if w > 320}
+>       assert not too_wide, f"horizontal scrolling at 320px: {too_wide}"
+E       AssertionError: horizontal scrolling at 320px: {'/': 464, '/equipment': 464, '/equipment/1': 464, '/maintenance': 478}
+E       assert not {'/': 464, '/equipment': 464, '/equipment/1': 464, '/maintenance': 478}
+
+tests/accessibility/test_a11y.py:159: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": 1794591698.983, "level": "INFO", "event": "request", "request_id": "cdbcc604c8f5", "method": "GET", "path": "/login", "status": 200, "ms": 0.23, "user": null}
+127.0.0.1 - - [13/Nov/2026 17:41:38] "GET /login HTTP/1.1" 200 -
+{"ts": 1794591699.004, "level": "INFO", "event": "request", "request_id": "59ee3ffad685", "method": "GET", "path": "/static/style.css", "status": 200, "ms": 0.31, "user": null}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /static/style.css HTTP/1.1" 200 -
+{"ts": 1794591699.128, "level": "INFO", "event": "request", "request_id": "4742693e55aa", "method": "POST", "path": "/login", "status": 302, "ms": 1.49, "user": null}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "POST /login HTTP/1.1" 302 -
+{"ts": 1794591699.133, "level": "INFO", "event": "request", "request_id": "674c441139eb", "method": "GET", "path": "/", "status": 200, "ms": 0.77, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET / HTTP/1.1" 200 -
+{"ts": 1794591699.151, "level": "INFO", "event": "request", "request_id": "58ff7d73c28b", "method": "GET", "path": "/static/style.css", "status": 304, "ms": 0.61, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /static/style.css HTTP/1.1" 304 -
+{"ts": 1794591699.172, "level": "INFO", "event": "request", "request_id": "be797f9eee16", "method": "GET", "path": "/", "status": 200, "ms": 0.8, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET / HTTP/1.1" 200 -
+{"ts": 1794591699.189, "level": "INFO", "event": "request", "request_id": "d77afddf82cc", "method": "GET", "path": "/static/style.css", "status": 304, "ms": 0.53, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /static/style.css HTTP/1.1" 304 -
+{"ts": 1794591699.209, "level": "INFO", "event": "request", "request_id": "e198d39c1df0", "method": "GET", "path": "/equipment", "status": 200, "ms": 0.73, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /equipment HTTP/1.1" 200 -
+{"ts": 1794591699.225, "level": "INFO", "event": "request", "request_id": "fd55d492a3f2", "method": "GET", "path": "/static/style.css", "status": 304, "ms": 0.53, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /static/style.css HTTP/1.1" 304 -
+{"ts": 1794591699.25, "level": "INFO", "event": "request", "request_id": "fe217b3e6ace", "method": "GET", "path": "/equipment/1", "status": 200, "ms": 1.14, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /equipment/1 HTTP/1.1" 200 -
+{"ts": 1794591699.269, "level": "INFO", "event": "request", "request_id": "2f1f24d4a099", "method": "GET", "path": "/static/style.css", "status": 304, "ms": 1.07, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /static/style.css HTTP/1.1" 304 -
+{"ts": 1794591699.307, "level": "INFO", "event": "request", "request_id": "bb82458df039", "method": "GET", "path": "/maintenance", "status": 200, "ms": 1.63, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /maintenance HTTP/1.1" 200 -
+{"ts": 1794591699.324, "level": "INFO", "event": "request", "request_id": "a0915638ce0c", "method": "GET", "path": "/static/style.css", "status": 304, "ms": 0.97, "user": "admin"}
+127.0.0.1 - - [13/Nov/2026 17:41:39] "GET /static/style.css HTTP/1.1" 304 -
+=========================== short test summary info ============================
+FAILED tests/accessibility/test_a11y.py::test_reflow_at_320px_has_no_horizontal_scroll
+1 failed, 14 passed in 9.28s

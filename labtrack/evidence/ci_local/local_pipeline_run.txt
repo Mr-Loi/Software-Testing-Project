@@ -1,0 +1,17 @@
+== stage1
+All checks passed!
+No known vulnerabilities found
+== stage2
+244 passed, 149 deselected in 0.83s
+== stage3
+TOTAL                    827     47    202      7    95%
+Required test coverage of 90% reached. Total coverage: 94.56%
+370 passed, 23 deselected in 10.10s
+== stage4a
+16 passed, 377 deselected in 9.07s
+== stage4b
+7 passed, 386 deselected in 0.80s
+[ok] n=  5000 GET /api/reports/summary                 p95=3.31 ms (budget 200)
+[ok] n=  5000 POST /api/equipment/<id>/bookings        p95=2.51 ms (budget 200)
+== stage5
+mutants=1531 killed=1319 survived=212 no_tests=0 score=86.2% (threshold 85.0%)
